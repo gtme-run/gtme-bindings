@@ -1,0 +1,124 @@
+# harvest/lead-search — the people at one LinkedIn company id, filtered by seniority and/or job titles
+# (config, so one binding serves a senior search and a titles search). Traverse: company -> person,
+# works_at. Needs harvest.company_id from harvest/company.
+#
+# Harvest's search matches anyone with the company among their current jobs, and the first listed job
+# is not always that one. `title`, `harvest.current_company_id` and `harvest.in_role_months` come from
+# the first listed job; `harvest.positions` lists every current job as "<companyId>|<months>|<title>"
+# so a downstream sql/filter can match on the searched company's id (json_each over the field).
+# `linkedin_url` is the public profile URL when Harvest returns one; an internal /in/ACo... URL is
+# stored as `linkedin_internal_url` instead (the linkedin transform routes by shape).
+# `limit` caps people per company (25 per page); at least one of seniority_level_ids or job_titles is
+# required, or the search would list the whole company.
+# Endpoint: GET https://api.harvest-api.com/linkedin/lead-search
+# Auth:     X-API-Key header
+# Cost:     per request (one per page); set cost_per_request_usd to your Harvest rate.
+id: harvest/lead-search
+version: 1
+role: traverse
+from: company
+entity_type: person
+relation: { name: works_at, from: parent }
+
+needs:
+  type: object
+  required: [harvest.company_id]
+  properties:
+    harvest.company_id: { type: string }
+
+provides:
+  type: object
+  additionalProperties: false
+  properties:
+    first_name: { type: string }
+    last_name: { type: string }
+    linkedin_url: { type: string }
+    linkedin_internal_url: { type: string }
+    title: { type: string }
+    harvest.person_id: { type: string }
+    harvest.current_company_id: { type: string }
+    harvest.positions: { type: array, items: { type: string } }
+    harvest.current_company_name: { type: string }
+    harvest.in_role_months: { type: integer }
+    location: { type: string }
+
+config_schema:
+  type: object
+  additionalProperties: false
+  anyOf:
+    - required: [seniority_level_ids]
+    - required: [job_titles]
+  properties:
+    seniority_level_ids:
+      type: string
+      description: "Harvest seniorityLevelIds, comma separated (320 Owner/Partner, 310 CXO, 300 VP, 220 Director)"
+    job_titles:
+      type: string
+      description: currentJobTitles, comma separated
+    limit:
+      type: integer
+      minimum: 1
+      description: Stop after this many people per company (25 per page, so 50 is two pages)
+    cost_per_request_usd: { type: number }
+    base_url:
+      type: string
+      default: "https://api.harvest-api.com"
+
+credentials: [HARVEST_API_KEY]
+freshness_days: 30
+
+auth:
+  type: header
+  name: X-API-Key
+  env: HARVEST_API_KEY
+
+request:
+  method: GET
+  url: "{{config.base_url}}/linkedin/lead-search"
+  query:
+    currentCompanies: "{{record.harvest.company_id}}"
+    seniorityLevelIds: "{{config.seniority_level_ids}}"
+    currentJobTitles: "{{config.job_titles}}"
+
+pagination:
+  strategy: page
+  param: page
+  in: query
+  page_size: 25
+  max: 4
+  termination:
+    empty_records: true
+    short_page: true
+
+extract:
+  records: elements
+  fields:
+    first_name: firstName
+    last_name: lastName
+    linkedin_url: { path: linkedinUrl, transform: linkedin }
+    harvest.person_id: id
+    title: currentPositions.0.title
+    harvest.current_company_id: currentPositions.0.companyId
+    harvest.current_company_name: currentPositions.0.companyName
+    harvest.in_role_months: currentPositions.0.tenureAtPosition.numMonths
+    location: location.linkedinText
+    # Every current job, one string each: "<companyId>|<months in role>|<title>". The scalar
+    # fields above come from the FIRST listed job, which is not always the one at the searched
+    # company (an advisor seat can be listed first), so match on this list to pick the right job.
+    harvest.positions:
+      each: currentPositions
+      template: "{{ item.companyId }}|{{ item.tenureAtPosition.numMonths }}|{{ item.title }}"
+
+errors:
+  "401": { verdict: fail_run, class: auth, reason: HARVEST_API_KEY rejected }
+  "429": { verdict: retry, class: rate_limit, reason: Harvest rate limit }
+  "5xx": { verdict: retry, class: provider, reason: Harvest transient error }
+  "4xx": { verdict: fail_record, reason: Harvest rejected this record's request }
+
+retry:
+  max_attempts: 4
+  backoff_seconds: 2
+
+cost:
+  per: request
+  amount_usd: "{{config.cost_per_request_usd}}"

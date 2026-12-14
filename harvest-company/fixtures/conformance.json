@@ -1,0 +1,12 @@
+{
+  "note": "Synthetic, in the shape of /linkedin/company: {element:{id,name,universalName,...}}.",
+  "config": {},
+  "input": { "company_linkedin_url": "https://www.linkedin.com/company/acme-inc" },
+  "responses": [
+    {
+      "match": "GET /linkedin/company",
+      "status": 200,
+      "body": { "element": { "id": "10000001", "name": "Acme Inc", "universalName": "acme-inc", "employeeCount": 42 } }
+    }
+  ]
+}

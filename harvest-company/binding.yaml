@@ -1,0 +1,70 @@
+# harvest/company — LinkedIn company page URL -> the numeric company id other Harvest searches need.
+# Run it before harvest/lead-search. One request per company.
+# Endpoint: GET https://api.harvest-api.com/linkedin/company?url=
+# Auth:     X-API-Key header
+# Cost:     set cost_per_record_usd to your Harvest rate (unset records $0).
+id: harvest/company
+version: 1
+role: enrich
+entity_type: company
+
+needs:
+  type: object
+  required: [company_linkedin_url]
+  properties:
+    company_linkedin_url: { type: string }
+
+provides:
+  type: object
+  additionalProperties: false
+  properties:
+    harvest.company_id: { type: string }
+    harvest.company_name: { type: string }
+    harvest.company_universal_name: { type: string }
+
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    cost_per_record_usd:
+      type: number
+      description: Estimated dollars per lookup (one request per company)
+    base_url:
+      type: string
+      default: "https://api.harvest-api.com"
+
+credentials: [HARVEST_API_KEY]
+freshness_days: 30
+
+auth:
+  type: header
+  name: X-API-Key
+  env: HARVEST_API_KEY
+
+request:
+  method: GET
+  url: "{{config.base_url}}/linkedin/company"
+  query:
+    url: "{{record.company_linkedin_url}}"
+
+extract:
+  records: element
+  fields:
+    harvest.company_id: id
+    harvest.company_name: name
+    harvest.company_universal_name: universalName
+
+errors:
+  "401": { verdict: fail_run, class: auth, reason: HARVEST_API_KEY rejected }
+  "404": { verdict: skip, reason: company not found }
+  "429": { verdict: retry, class: rate_limit, reason: Harvest rate limit }
+  "5xx": { verdict: retry, class: provider, reason: Harvest transient error }
+  "4xx": { verdict: fail_record, reason: Harvest rejected this record's request }
+
+retry:
+  max_attempts: 4
+  backoff_seconds: 2
+
+cost:
+  per: record
+  amount_usd: "{{config.cost_per_record_usd}}"

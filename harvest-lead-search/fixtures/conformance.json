@@ -1,0 +1,31 @@
+{
+  "note": "Synthetic, in the shape of /linkedin/lead-search: elements[] with currentPositions[]. One page of two people, the second linked to a different company id (a namesake).",
+  "config": { "seniority_level_ids": "320,310,300,220" },
+  "input": { "harvest.company_id": "10000001" },
+  "responses": [
+    {
+      "match": "page=2",
+      "status": 200,
+      "body": { "elements": [], "pagination": { "totalElements": 2, "totalPages": 1, "pageNumber": 2, "pageSize": 25 } }
+    },
+    {
+      "match": "GET /linkedin/lead-search",
+      "status": 200,
+      "body": {
+        "elements": [
+          {
+            "id": "ACoAAA0001", "linkedinUrl": "https://www.linkedin.com/in/jane-doe-0001", "firstName": "Jane", "lastName": "Doe",
+            "location": { "linkedinText": "Austin, Texas, United States" },
+            "currentPositions": [ { "title": "Co-Founder & CEO", "companyName": "Acme Inc", "companyId": "10000001", "companyLinkedinUrl": "https://www.linkedin.com/company/10000001", "current": true, "startedOn": { "month": 3, "year": 2022 }, "tenureAtPosition": { "numMonths": 56 } }, { "title": "Advisor", "companyName": "Other Co", "companyId": "30000003", "current": true, "tenureAtPosition": { "numMonths": 8 } } ]
+          },
+          {
+            "id": "ACoAAA0002", "linkedinUrl": "https://www.linkedin.com/in/ACoAAA0002", "firstName": "Sam", "lastName": "Roe",
+            "location": { "linkedinText": "Cairo, Egypt" },
+            "currentPositions": [ { "title": "Founder & CEO", "companyName": "Acme", "companyId": "20000002", "companyLinkedinUrl": "https://www.linkedin.com/company/20000002", "current": true, "startedOn": { "month": 1, "year": 2020 }, "tenureAtPosition": { "numMonths": 83 } } ]
+          }
+        ],
+        "pagination": { "totalElements": 2, "totalPages": 1, "pageNumber": 1, "pageSize": 25 }
+      }
+    }
+  ]
+}
