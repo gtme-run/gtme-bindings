@@ -279,6 +279,29 @@
       "sha256": "7d5569dfcef5d7c953a7e6d4cdd5e1666b6550867e7113baa484f92846e341a7",
       "tier": "verified",
       "since": "2026-11-03"
+    },
+    {
+      "id": "typesafe/ask",
+      "description": "Ask Jev (TypeSafe) noul, choice and score questions about a company or person from a state built upstream; all answers land in typesafe.answers.",
+      "vendor": "typesafe",
+      "role": "enrich",
+      "entity_type": "*",
+      "provides": [
+        "typesafe.answers",
+        "typesafe.model"
+      ],
+      "credentials": [
+        "TYPESAFE_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "typesafe-ask",
+        "ref": "main",
+        "sha": "213cc140601c40a71eb9c47a4cb70e919d75147f"
+      },
+      "sha256": "d82fd6d1dd58e215113bebeb68d706dab2e3999d5d9cee0e3e47caf649093928",
+      "tier": "verified",
+      "since": "2026-12-14"
     }
   ]
 }
