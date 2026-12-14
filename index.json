@@ -279,6 +279,85 @@
       "sha256": "7d5569dfcef5d7c953a7e6d4cdd5e1666b6550867e7113baa484f92846e341a7",
       "tier": "verified",
       "since": "2026-11-03"
+    },
+    {
+      "id": "harvest/company",
+      "description": "Look up a LinkedIn company page with HarvestAPI and provide its numeric company id (harvest.company_id), the key harvest/lead-search needs.",
+      "vendor": "harvest",
+      "role": "enrich",
+      "entity_type": "company",
+      "provides": [
+        "harvest.company_id",
+        "harvest.company_name",
+        "harvest.company_universal_name"
+      ],
+      "credentials": [
+        "HARVEST_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "harvest-company",
+        "ref": "main",
+        "sha": "4f797ba17d5cddab54ef2b65fdef885ac7c1b6a0"
+      },
+      "sha256": "82acef5070ebf755d1670e20142c77851dd965801569d4f53b18979cbce1abd8",
+      "tier": "verified",
+      "since": "2026-12-14"
+    },
+    {
+      "id": "harvest/lead-search",
+      "description": "Find the people at one LinkedIn company with HarvestAPI lead search, filtered by seniority levels and/or job titles; traverse company to person with every current job listed so a filter can match the searched company.",
+      "vendor": "harvest",
+      "role": "traverse",
+      "entity_type": "person",
+      "provides": [
+        "first_name",
+        "last_name",
+        "linkedin_url",
+        "linkedin_internal_url",
+        "title",
+        "location",
+        "harvest.person_id",
+        "harvest.current_company_id",
+        "harvest.current_company_name",
+        "harvest.in_role_months",
+        "harvest.positions"
+      ],
+      "credentials": [
+        "HARVEST_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "harvest-lead-search",
+        "ref": "main",
+        "sha": "4f797ba17d5cddab54ef2b65fdef885ac7c1b6a0"
+      },
+      "sha256": "f7433d60cd2a712e96245e44b9bb8398cbadb3377c2ab7a5a3f35104fc61e3aa",
+      "tier": "verified",
+      "since": "2026-12-14"
+    },
+    {
+      "id": "typesafe/ask",
+      "description": "Ask Jev (TypeSafe) noul, choice and score questions about a company or person from a state built upstream; all answers land in typesafe.answers.",
+      "vendor": "typesafe",
+      "role": "enrich",
+      "entity_type": "*",
+      "provides": [
+        "typesafe.answers",
+        "typesafe.model"
+      ],
+      "credentials": [
+        "TYPESAFE_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "typesafe-ask",
+        "ref": "main",
+        "sha": "4f797ba17d5cddab54ef2b65fdef885ac7c1b6a0"
+      },
+      "sha256": "f55af83261ac2379d00d3560bcd922571d9f6df6812987aa3b4a0e9b65687d06",
+      "tier": "verified",
+      "since": "2026-12-14"
     }
   ]
 }
