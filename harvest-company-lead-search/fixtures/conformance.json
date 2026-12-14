@@ -1,0 +1,107 @@
+{
+  "note": "Synthetic, in the shape of GET /linkedin/lead-search: elements[] of LeadShort. Page 1 has two people (the first with two current jobs); page 2 is empty.",
+  "config": {
+    "seniority_level_ids": "320,310",
+    "limit": 25
+  },
+  "input": {
+    "harvest.company_id": "10000001"
+  },
+  "responses": [
+    {
+      "match": "page=2",
+      "status": 200,
+      "body": {
+        "elements": [],
+        "pagination": {
+          "pageNumber": 2,
+          "pageSize": 25,
+          "hasNextPage": false
+        }
+      }
+    },
+    {
+      "match": "GET /linkedin/lead-search",
+      "status": 200,
+      "body": {
+        "elements": [
+          {
+            "id": "ACwAAA0001",
+            "linkedinUrl": "https://www.linkedin.com/in/jane-doe-0001",
+            "firstName": "Jane",
+            "lastName": "Doe",
+            "openProfile": false,
+            "premium": true,
+            "pictureUrl": "https://media.example/jane.jpg",
+            "location": {
+              "linkedinText": "Austin, Texas, United States"
+            },
+            "currentPositions": [
+              {
+                "title": "Co-Founder & CEO",
+                "companyName": "Acme Inc",
+                "companyId": "10000001",
+                "companyLinkedinUrl": "https://www.linkedin.com/company/acme-inc/",
+                "description": "Runs the company.",
+                "startedOn": {
+                  "month": 3,
+                  "year": 2022
+                },
+                "tenureAtPosition": {
+                  "numYears": 4,
+                  "numMonths": 56
+                },
+                "tenureAtCompany": {
+                  "numYears": 4,
+                  "numMonths": 56
+                }
+              },
+              {
+                "title": "Advisor",
+                "companyName": "Other Co",
+                "companyId": "30000003",
+                "startedOn": {
+                  "month": 1,
+                  "year": 2026
+                },
+                "tenureAtPosition": {
+                  "numMonths": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "ACwAAA0002",
+            "linkedinUrl": "https://www.linkedin.com/in/ACwAAA0002",
+            "firstName": "Sam",
+            "lastName": "Roe",
+            "location": {
+              "linkedinText": "Cairo, Egypt"
+            },
+            "currentPositions": [
+              {
+                "title": "Founder & CEO",
+                "companyName": "Acme",
+                "companyId": "20000002",
+                "startedOn": {
+                  "month": null,
+                  "year": 2020
+                },
+                "tenureAtPosition": {
+                  "numMonths": 83
+                }
+              }
+            ]
+          }
+        ],
+        "pagination": {
+          "totalElements": 2,
+          "totalPages": 1,
+          "pageNumber": 1,
+          "pageSize": 25,
+          "hasNextPage": false
+        }
+      }
+    }
+  ]
+}
