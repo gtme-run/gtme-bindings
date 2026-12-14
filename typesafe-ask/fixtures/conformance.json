@@ -1,0 +1,24 @@
+{
+  "note": "Synthetic, in the shape Jev answers: one object per question name.",
+  "config": {
+    "questions": {
+      "k1_bi_product": { "type": "noul", "instructions": "Is business intelligence or analytics this company's main product?" },
+      "ev__k1_bi_product": { "type": "noul", "instructions": "Is there specific evidence in the state that answers k1?" }
+    }
+  },
+  "input": { "typesafe.state": "{\"company_name\":\"Acme\",\"short_description\":\"Billing software for gyms\"}" },
+  "responses": [
+    {
+      "match": "POST /v1/systemone",
+      "status": 200,
+      "body": {
+        "model": "jev-1.14.0",
+        "answers": {
+          "k1_bi_product": { "noul": 0.04 },
+          "ev__k1_bi_product": { "noul": 0.91 }
+        },
+        "usage": { "input_tokens": 210 }
+      }
+    }
+  ]
+}
