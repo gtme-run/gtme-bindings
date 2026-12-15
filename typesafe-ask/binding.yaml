@@ -6,7 +6,7 @@
 # field, `typesafe.answers`, keyed by question name. Read one back with json_extract, e.g.
 #   json_extract(a.value, '$.k1.noul')            -- noul probability
 #   json_extract(a.value, '$.f2.choice')          -- choice label
-# Works on companies and on people (entity_type "*").
+# Works on any gtme entity type (entity_type "*"); tested on companies and people.
 #
 # Things to know:
 #  - Cache: gtme treats `typesafe.answers` as current for freshness_days, whatever the state, the
