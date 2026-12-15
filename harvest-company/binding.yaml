@@ -38,6 +38,7 @@ provides:
   properties:
     company_name: { type: string }
     company_website: { type: string }
+    company_domain: { type: string }
     company_linkedin_url: { type: string }
     company_employees: { type: integer }
     company_industry: { type: string }
@@ -95,8 +96,9 @@ extract:
   records: element
   fields:
     company_name: { path: name, skip_if_input: true }
-    company_linkedin_url: { path: linkedinUrl, skip_if_input: true }
+    company_linkedin_url: { path: linkedinUrl, transform: linkedin_url, skip_if_input: true }
     company_website: website
+    company_domain: { path: website, transform: domain }
     company_employees: employeeCount
     company_industry: industries.0.name
     harvest.company_id: id

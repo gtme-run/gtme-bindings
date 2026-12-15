@@ -237,7 +237,7 @@ extract:
     location: location.linkedinText
     title: currentPositions.0.title
     company_name: currentPositions.0.companyName
-    company_linkedin_url: currentPositions.0.companyLinkedinUrl
+    company_linkedin_url: { path: currentPositions.0.companyLinkedinUrl, transform: linkedin_url }
     harvest.person_id: id
     harvest.open_profile: openProfile
     harvest.premium: premium
