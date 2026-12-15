@@ -289,6 +289,7 @@
       "provides": [
         "company_name",
         "company_website",
+        "company_domain",
         "company_linkedin_url",
         "company_employees",
         "company_industry",
@@ -323,9 +324,9 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "harvest-company",
         "ref": "main",
-        "sha": "c37bdc28676d44c253f1371365b2513536c90e57"
+        "sha": "782b58ba9ff0a92c14cf69ebb163a35352543bde"
       },
-      "sha256": "98910fa576d49c05fec40911499c0d2cfafdcf370afb6c2b9b9c29468e877889",
+      "sha256": "3dbbdeac4d35ee83db83a9f0734d7ca9da0e67324d7f5ff2d5e168da40fb39cd",
       "tier": "verified",
       "since": "2026-12-14"
     },
@@ -363,9 +364,9 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "harvest-lead-search",
         "ref": "main",
-        "sha": "c37bdc28676d44c253f1371365b2513536c90e57"
+        "sha": "782b58ba9ff0a92c14cf69ebb163a35352543bde"
       },
-      "sha256": "2875ba761acd55df42e0ea292c7958c6d6729cd005b0558430bc8e067ef45990",
+      "sha256": "c88b96f6ef6fae05584e2cded4210df53eaf89da5e462f419c6ba9c84fe29ac4",
       "tier": "verified",
       "since": "2026-12-14"
     },
@@ -403,9 +404,9 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "harvest-company-lead-search",
         "ref": "main",
-        "sha": "c37bdc28676d44c253f1371365b2513536c90e57"
+        "sha": "782b58ba9ff0a92c14cf69ebb163a35352543bde"
       },
-      "sha256": "e0543f11e8d9fd2c932da42fe6711768330956bd1914703a3ba4f434072b0cc5",
+      "sha256": "139b48de9b74ac67c10de768c7059c91d68b948bdeb8ea8bb33a1b5520538b85",
       "tier": "verified",
       "since": "2026-12-14"
     }
