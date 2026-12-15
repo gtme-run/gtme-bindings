@@ -282,7 +282,7 @@
     },
     {
       "id": "typesafe/ask",
-      "description": "Ask Jev (TypeSafe) noul, choice and score questions about a company or person from a state built upstream; all answers land in typesafe.answers.",
+      "description": "Ask Jev (TypeSafe) noul, choice and score questions about any record, of any entity type, from a state built upstream; all answers land in typesafe.answers.",
       "vendor": "typesafe",
       "role": "enrich",
       "entity_type": "*",
@@ -297,9 +297,9 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "typesafe-ask",
         "ref": "main",
-        "sha": "213cc140601c40a71eb9c47a4cb70e919d75147f"
+        "sha": "1cba25e251b3035fe05518d03d34e3fa41a17452"
       },
-      "sha256": "d82fd6d1dd58e215113bebeb68d706dab2e3999d5d9cee0e3e47caf649093928",
+      "sha256": "53c837e9eb42bcadf6170f34e14e04d9ef9eac4571281175943da4778bd5c36c",
       "tier": "verified",
       "since": "2026-12-14"
     }
