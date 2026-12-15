@@ -38,6 +38,8 @@ your platform and refuses a checksum mismatch.
 
 ## Contribute a binding
 
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full authoring and review checklist (canonical fields and transforms, cache-skip hygiene, role-specific rules, error verdicts, and fixtures).
+
 1. Author it: `gtme help --bindings` prints the schema, the discovery path,
    and a worked example. Keep fixtures beside it, with a `config` member
    (and `input`, for a role that consumes records) so `gtme adapters
@@ -48,16 +50,9 @@ your platform and refuses a checksum mismatch.
    repository, with its content hash (`scripts/hash.sh <dir>`).
 
 Fixtures must never contain real personal data: synthesize values, keep
-real shapes.
-
-A deliver binding that declares `idempotency_scope` must name a config key
-holding a **stable identifier** of the destination: an id, an API slug, a
-file path, a URL. Never a display name the destination's owner can rename:
-the scope is where gtme's delivery dedupe lives, so a renamed campaign or
-list would become a new destination and receive everyone again (gtme
-ADR-062). Where the identifier has a shape, constrain it in
-`config_schema` (a `pattern` with a `description` saying where to find
-it), so a name fails `gtme plan` with that description.
+real shapes. Deliver bindings that declare `idempotency_scope` must use a
+stable destination identifier (ID, slug, URL), never a renameable display
+name — see [CONTRIBUTING.md](CONTRIBUTING.md#deliver).
 
 ## The content hash
 
