@@ -99,6 +99,47 @@
       "since": "2026-09-27"
     },
     {
+      "id": "apollo/organization-enrich",
+      "description": "Look up a company in Apollo by domain, LinkedIn URL or website: headcount, industry, location, founded year, short description and the technologies Apollo detects on its public site. One credit per company found.",
+      "vendor": "apollo",
+      "role": "enrich",
+      "entity_type": "company",
+      "needs": [
+        "company_domain",
+        "company_linkedin_url",
+        "company_name",
+        "company_website"
+      ],
+      "provides": [
+        "apollo.city",
+        "apollo.country",
+        "apollo.founded_year",
+        "apollo.org_id",
+        "apollo.primary_domain",
+        "apollo.short_description",
+        "apollo.state",
+        "apollo.technologies",
+        "company_domain",
+        "company_employees",
+        "company_industry",
+        "company_linkedin_url",
+        "company_name",
+        "company_website"
+      ],
+      "credentials": [
+        "APOLLO_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "apollo-organization-enrich",
+        "ref": "main",
+        "sha": "20282cbb93ce539d6af13fe40b47b71f12a2669e"
+      },
+      "sha256": "0fa50cf19be1c437a8be15203772104dbc357b9d589278109aa3dde6b5ac3c9b",
+      "tier": "verified",
+      "since": "2026-12-17"
+    },
+    {
       "id": "attio/assert",
       "description": "Deliver a person to Attio by asserting (upserting) the record on email; idempotent natively, so re-delivery never duplicates.",
       "vendor": "attio",
