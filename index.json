@@ -274,9 +274,9 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "neverbounce-verify",
         "ref": "main",
-        "sha": "44bc550969fd722b6cbccb94f3cea783a9266de6"
+        "sha": "6866eb3ad4fd21f2b8c800a5a38ee90e4a3c28ab"
       },
-      "sha256": "7d5569dfcef5d7c953a7e6d4cdd5e1666b6550867e7113baa484f92846e341a7",
+      "sha256": "60f91716deda577841d80808897510fe2f4692ddd32ca5c1424fd35458da7c48",
       "tier": "verified",
       "since": "2026-11-03"
     },
