@@ -11,12 +11,9 @@
 # here: the pipeline decides which records to look up and what a headcount
 # means. apollo/enrich reveals people; this is the company side.
 #
-# apollo.technologies: Apollo's response carries
-# technology_names (BuiltWith-style, from crawling the public site — CDN,
-# analytics, CMS, and any client-side-visible CRM/billing/analytics tool).
-# It cannot see backend-only infrastructure (a data warehouse never has a
-# public footprint), so treat this as one signal among several, not proof
-# of absence.
+# apollo.technologies: the tool names Apollo lists for the company
+# (technology_names). Apollo does not document how it detects them, so a
+# tool missing from the list is unknown, not absent.
 #
 # A miss: an unknown domain answers HTTP 200 with body {},
 # not 404, so a miss surfaces as an empty result (the record carries on with
@@ -82,7 +79,6 @@ config_schema:
       description: Override the API host (testing)
 
 credentials: [APOLLO_API_KEY]
-cost_estimate_usd: 0
 freshness_days: 30
 
 auth:
@@ -121,11 +117,12 @@ extract:
 
 errors:
   "401": { verdict: fail_run, class: auth, reason: APOLLO_API_KEY was refused }
-  "403": { verdict: fail_run, class: auth, reason: "the key's plan or scope does not include organization enrichment (API_INACCESSIBLE)" }
+  "403": { verdict: fail_run, class: auth, reason: "the key's plan or scope does not include organization enrichment" }
   "404": { verdict: skip, reason: Apollo has no organization for these identifiers }
   "422": { verdict: fail_record, reason: "Apollo refused the identifiers (none of domain, linkedin_url or website usable)" }
   "429": { verdict: retry, class: rate_limit, reason: Apollo rate limit }
   "5xx": { verdict: retry, class: provider, reason: Apollo transient error }
+  "4xx": { verdict: fail_record, reason: Apollo refused the request for this company }
 
 retry:
   max_attempts: 4

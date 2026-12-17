@@ -55,10 +55,9 @@
             "computer software"
           ],
           "snippets_loaded": true,
-          "industry_tag_id": "5567ce5973696453d9780000",
+          "industry_tag_id": "000000000000000000000000",
           "industry_tag_hash": {
-            "public relations & communications": "5567ce5973696453d9780000",
-            "marketing & advertising": "5567cd467369644d39040000"
+            "information technology & services": "000000000000000000000000"
           },
           "retail_location_count": 0,
           "raw_address": "1 Example Street, Springfield, IL 62701, US",
@@ -130,7 +129,7 @@
             "original_source": "api",
             "creator_id": "000000000000000000000000",
             "owner_id": "000000000000000000000000",
-            "created_at": "2026-04-23T16:34:24.331Z",
+            "created_at": "2026-01-01T00:00:00.000Z",
             "phone": null,
             "phone_status": "no_status",
             "hubspot_id": null,
@@ -158,29 +157,29 @@
             "organization_headcount_twenty_four_month_growth": null
           },
           "departmental_head_count": {
-            "media_and_commmunication": 17,
+            "media_and_commmunication": 0,
             "marketing": 1,
-            "business_development": 2,
+            "business_development": 0,
             "accounting": 0,
-            "sales": 0,
+            "sales": 1,
             "operations": 0,
             "finance": 0,
             "human_resources": 0,
             "information_technology": 0,
             "legal": 0,
-            "engineering": 0,
+            "engineering": 4,
             "product_management": 0,
             "consulting": 0,
             "education": 0,
             "administrative": 0,
             "arts_and_design": 0,
-            "entrepreneurship": 0,
+            "entrepreneurship": 1,
             "support": 0,
-            "data_science": 0
+            "data_science": 1
           },
           "organization_headcount_six_month_growth": 0.0,
           "organization_headcount_twelve_month_growth": 0.0,
-          "organization_headcount_twenty_four_month_growth": 0.1666666666666667
+          "organization_headcount_twenty_four_month_growth": 0.0
         }
       }
     }
