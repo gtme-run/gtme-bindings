@@ -1,0 +1,496 @@
+{
+  "note": "Synthetic fixture: an invented company and invented job ids, in the response shape documented at docs.harvestapi.io/linkedin-api-reference/job/search. No real personal data. Page 1 is a full page of 25, so page 2 (5 jobs, a short page) is requested. Job URLs carry a trailing slash, which transform: url removes; company links point at the company's Life tab, as live responses do.",
+  "config": {
+    "search": "data engineer",
+    "location": "United States",
+    "limit": 30
+  },
+  "responses": [
+    {
+      "match": "page=2",
+      "status": 200,
+      "body": {
+        "elements": [
+          {
+            "id": "4100000200",
+            "url": "https://www.linkedin.com/jobs/view/4100000200/",
+            "title": "Senior Data Engineer",
+            "postedDate": "2026-12-01T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000201",
+            "url": "https://www.linkedin.com/jobs/view/4100000201/",
+            "title": "Analytics Engineer",
+            "postedDate": "2026-12-02T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000202",
+            "url": "https://www.linkedin.com/jobs/view/4100000202/",
+            "title": "Revenue Operations Manager",
+            "postedDate": "2026-12-03T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "New York, NY"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000203",
+            "url": "https://www.linkedin.com/jobs/view/4100000203/",
+            "title": "Customer Support Lead",
+            "postedDate": "2026-12-04T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000204",
+            "url": "https://www.linkedin.com/jobs/view/4100000204/",
+            "title": "Account Executive",
+            "postedDate": "2026-12-05T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": true
+          }
+        ],
+        "pagination": {
+          "totalPages": 2,
+          "totalElements": 30,
+          "pageNumber": 2,
+          "previousElements": 25,
+          "pageSize": 25,
+          "paginationToken": null
+        },
+        "status": 200,
+        "error": null
+      }
+    },
+    {
+      "match": "/linkedin/job-search",
+      "status": 200,
+      "body": {
+        "elements": [
+          {
+            "id": "4100000100",
+            "url": "https://www.linkedin.com/jobs/view/4100000100/",
+            "title": "Senior Data Engineer",
+            "postedDate": "2026-12-01T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000101",
+            "url": "https://www.linkedin.com/jobs/view/4100000101/",
+            "title": "Analytics Engineer",
+            "postedDate": "2026-12-02T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000102",
+            "url": "https://www.linkedin.com/jobs/view/4100000102/",
+            "title": "Revenue Operations Manager",
+            "postedDate": "2026-12-03T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "New York, NY"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000103",
+            "url": "https://www.linkedin.com/jobs/view/4100000103/",
+            "title": "Customer Support Lead",
+            "postedDate": "2026-12-04T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000104",
+            "url": "https://www.linkedin.com/jobs/view/4100000104/",
+            "title": "Account Executive",
+            "postedDate": "2026-12-05T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000105",
+            "url": "https://www.linkedin.com/jobs/view/4100000105/",
+            "title": "Senior Data Engineer",
+            "postedDate": "2026-12-06T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "New York, NY"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000106",
+            "url": "https://www.linkedin.com/jobs/view/4100000106/",
+            "title": "Analytics Engineer",
+            "postedDate": "2026-12-07T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000107",
+            "url": "https://www.linkedin.com/jobs/view/4100000107/",
+            "title": "Revenue Operations Manager",
+            "postedDate": "2026-12-08T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000108",
+            "url": "https://www.linkedin.com/jobs/view/4100000108/",
+            "title": "Customer Support Lead",
+            "postedDate": "2026-12-09T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "New York, NY"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000109",
+            "url": "https://www.linkedin.com/jobs/view/4100000109/",
+            "title": "Account Executive",
+            "postedDate": "2026-12-01T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000110",
+            "url": "https://www.linkedin.com/jobs/view/4100000110/",
+            "title": "Senior Data Engineer",
+            "postedDate": "2026-12-02T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000111",
+            "url": "https://www.linkedin.com/jobs/view/4100000111/",
+            "title": "Analytics Engineer",
+            "postedDate": "2026-12-03T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "New York, NY"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000112",
+            "url": "https://www.linkedin.com/jobs/view/4100000112/",
+            "title": "Revenue Operations Manager",
+            "postedDate": "2026-12-04T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000113",
+            "url": "https://www.linkedin.com/jobs/view/4100000113/",
+            "title": "Customer Support Lead",
+            "postedDate": "2026-12-05T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000114",
+            "url": "https://www.linkedin.com/jobs/view/4100000114/",
+            "title": "Account Executive",
+            "postedDate": "2026-12-06T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "New York, NY"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000115",
+            "url": "https://www.linkedin.com/jobs/view/4100000115/",
+            "title": "Senior Data Engineer",
+            "postedDate": "2026-12-07T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000116",
+            "url": "https://www.linkedin.com/jobs/view/4100000116/",
+            "title": "Analytics Engineer",
+            "postedDate": "2026-12-08T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000117",
+            "url": "https://www.linkedin.com/jobs/view/4100000117/",
+            "title": "Revenue Operations Manager",
+            "postedDate": "2026-12-09T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "New York, NY"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000118",
+            "url": "https://www.linkedin.com/jobs/view/4100000118/",
+            "title": "Customer Support Lead",
+            "postedDate": "2026-12-01T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000119",
+            "url": "https://www.linkedin.com/jobs/view/4100000119/",
+            "title": "Account Executive",
+            "postedDate": "2026-12-02T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000120",
+            "url": "https://www.linkedin.com/jobs/view/4100000120/",
+            "title": "Senior Data Engineer",
+            "postedDate": "2026-12-03T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "New York, NY"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000121",
+            "url": "https://www.linkedin.com/jobs/view/4100000121/",
+            "title": "Analytics Engineer",
+            "postedDate": "2026-12-04T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000122",
+            "url": "https://www.linkedin.com/jobs/view/4100000122/",
+            "title": "Revenue Operations Manager",
+            "postedDate": "2026-12-05T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "United States (Remote)"
+            },
+            "easyApply": true
+          },
+          {
+            "id": "4100000123",
+            "url": "https://www.linkedin.com/jobs/view/4100000123/",
+            "title": "Customer Support Lead",
+            "postedDate": "2026-12-06T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "New York, NY"
+            },
+            "easyApply": false
+          },
+          {
+            "id": "4100000124",
+            "url": "https://www.linkedin.com/jobs/view/4100000124/",
+            "title": "Account Executive",
+            "postedDate": "2026-12-07T09:00:00.000Z",
+            "company": {
+              "name": "Acme Analytics",
+              "universalName": "acme-analytics",
+              "linkedinUrl": "https://www.linkedin.com/company/acme-analytics/life"
+            },
+            "location": {
+              "linkedinText": "Austin, TX (Hybrid)"
+            },
+            "easyApply": true
+          }
+        ],
+        "pagination": {
+          "totalPages": 2,
+          "totalElements": 30,
+          "pageNumber": 1,
+          "previousElements": 0,
+          "pageSize": 25,
+          "paginationToken": null
+        },
+        "status": 200,
+        "error": null
+      }
+    }
+  ]
+}
