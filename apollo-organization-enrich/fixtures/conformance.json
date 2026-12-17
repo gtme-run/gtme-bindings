@@ -1,0 +1,187 @@
+{
+  "note": "Synthetic fixture. The request is GET /api/v1/organizations/enrich?domain=example.com&name=Example%20Analytics; the organization is invented (shape follows a real response; every value is replaced, ids zeroed, the caller's own account block blanked). The miss is ?domain=qv7zr4-no-such-company-gtme.com: HTTP 200 with body {} (not 404), which the engine reports as empty.",
+  "config": {},
+  "input": {
+    "company_domain": "example.com",
+    "company_name": "Example Analytics"
+  },
+  "responses": [
+    {
+      "match": "domain=qv7zr4-no-such-company-gtme.com",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "match": "GET /api/v1/organizations/enrich",
+      "status": 200,
+      "body": {
+        "organization": {
+          "id": "000000000000000000000000",
+          "name": "Example Analytics",
+          "website_url": "http://www.example.com",
+          "angellist_url": null,
+          "linkedin_url": "http://www.linkedin.com/company/example-analytics",
+          "twitter_url": null,
+          "facebook_url": null,
+          "languages": [],
+          "alexa_ranking": null,
+          "phone": null,
+          "linkedin_uid": "00000000",
+          "founded_year": 2015,
+          "publicly_traded_symbol": null,
+          "publicly_traded_exchange": null,
+          "logo_url": "https://example.com/logo.png",
+          "crunchbase_url": null,
+          "primary_domain": "example.com",
+          "sic_codes": [
+            "7372"
+          ],
+          "naics_codes": [
+            "511210"
+          ],
+          "industry": "information technology & services",
+          "estimated_num_employees": 8,
+          "keywords": [
+            "analytics",
+            "dashboards",
+            "data warehouse"
+          ],
+          "organization_revenue_printed": null,
+          "organization_revenue": 0.0,
+          "industries": [
+            "information technology & services"
+          ],
+          "secondary_industries": [
+            "computer software"
+          ],
+          "snippets_loaded": true,
+          "industry_tag_id": "000000000000000000000000",
+          "industry_tag_hash": {
+            "information technology & services": "000000000000000000000000"
+          },
+          "retail_location_count": 0,
+          "raw_address": "1 Example Street, Springfield, IL 62701, US",
+          "street_address": "1 Example Street",
+          "city": "Springfield",
+          "state": "Illinois",
+          "postal_code": "62701",
+          "country": "United States",
+          "owned_by_organization_id": null,
+          "num_languages": 0,
+          "num_retail_locations": 0,
+          "short_description": "Example Analytics is a fictional company used as a test fixture for this binding. It does not exist.",
+          "total_funding": null,
+          "total_funding_printed": null,
+          "latest_funding_round_date": null,
+          "latest_funding_stage": null,
+          "latest_funding_detected_at": null,
+          "funding_events": [],
+          "suborganizations": [],
+          "num_suborganizations": 0,
+          "technology_names": [
+            "Amazon AWS",
+            "Google Analytics",
+            "HubSpot",
+            "Slack",
+            "Snowflake"
+          ],
+          "current_technologies": [
+            {
+              "uid": "amazon_aws",
+              "name": "Amazon AWS",
+              "category": "Hosting"
+            },
+            {
+              "uid": "google_analytics",
+              "name": "Google Analytics",
+              "category": "Analytics and Tracking"
+            },
+            {
+              "uid": "hubspot",
+              "name": "HubSpot",
+              "category": "Marketing Automation"
+            },
+            {
+              "uid": "slack",
+              "name": "Slack",
+              "category": "Collaboration"
+            },
+            {
+              "uid": "snowflake",
+              "name": "Snowflake",
+              "category": "Data Warehousing"
+            }
+          ],
+          "org_chart_root_people_ids": [],
+          "org_chart_sector": "OrgChart::SectorHierarchy::Rules::Marketing",
+          "org_chart_removed": null,
+          "org_chart_show_department_filter": null,
+          "is_placeholder_organization": null,
+          "account_id": "000000000000000000000000",
+          "account": {
+            "id": "000000000000000000000000",
+            "domain": "example.com",
+            "name": "Example Analytics",
+            "team_id": "000000000000000000000000",
+            "organization_id": "000000000000000000000000",
+            "account_stage_id": "000000000000000000000000",
+            "source": "api",
+            "original_source": "api",
+            "creator_id": "000000000000000000000000",
+            "owner_id": "000000000000000000000000",
+            "created_at": "2026-01-01T00:00:00.000Z",
+            "phone": null,
+            "phone_status": "no_status",
+            "hubspot_id": null,
+            "salesforce_id": null,
+            "crm_owner_id": null,
+            "parent_account_id": null,
+            "linkedin_url": null,
+            "suggested_from_rule_engine_config_id": null,
+            "godmode_apollo_creator": null,
+            "account_playbook_statuses": [],
+            "existence_level": "full",
+            "label_ids": [],
+            "typed_custom_fields": {},
+            "custom_field_errors": {},
+            "modality": "account",
+            "source_display_name": "Created from API",
+            "hubspot_record_url": null,
+            "crm_record_url": null,
+            "twitter_url": null,
+            "facebook_url": null,
+            "intent_strength": null,
+            "show_intent": false,
+            "organization_headcount_six_month_growth": null,
+            "organization_headcount_twelve_month_growth": null,
+            "organization_headcount_twenty_four_month_growth": null
+          },
+          "departmental_head_count": {
+            "media_and_commmunication": 0,
+            "marketing": 1,
+            "business_development": 0,
+            "accounting": 0,
+            "sales": 1,
+            "operations": 0,
+            "finance": 0,
+            "human_resources": 0,
+            "information_technology": 0,
+            "legal": 0,
+            "engineering": 4,
+            "product_management": 0,
+            "consulting": 0,
+            "education": 0,
+            "administrative": 0,
+            "arts_and_design": 0,
+            "entrepreneurship": 1,
+            "support": 0,
+            "data_science": 1
+          },
+          "organization_headcount_six_month_growth": 0.0,
+          "organization_headcount_twelve_month_growth": 0.0,
+          "organization_headcount_twenty_four_month_growth": 0.0
+        }
+      }
+    }
+  ]
+}

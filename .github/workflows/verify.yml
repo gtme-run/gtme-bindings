@@ -7,8 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}  # pins are checked against their commits
       - uses: actions/checkout@v4
         with: {repository: gtme-run/gtme, path: gtme}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pyyaml jsonschema
       - uses: actions/setup-go@v5
         with: {go-version-file: gtme/go.mod}
       - name: build gtme
@@ -21,22 +25,16 @@ jobs:
             echo "== $id"
             GTME_ADAPTER_PATH="$GITHUB_WORKSPACE" ./gtme/bin/gtme adapters verify "$id"
           done
-      - name: index hashes match content
+      - name: index matches the bindings and its pins
+        # Derived fields (role, entity_type, needs, provides, credentials,
+        # sha256) are compiled from each binding.yaml; every pin must hold
+        # the content its sha256 names.
+        run: scripts/index.py --check
+      - name: index matches the registry schema
         run: |
-          set -euo pipefail
           python3 - <<'PY'
-          import json, subprocess, sys
-          ix = json.load(open("index.json"))
-          assert ix["version"] == 1
-          bad = []
-          for e in ix["bindings"]:
-              src = e["source"]
-              if src["url"] != "github.com/gtme-run/gtme-bindings":
-                  continue  # community entries hash-checked at add time
-              h = subprocess.check_output(["scripts/hash.sh", src["path"]], text=True).strip()
-              if h != e["sha256"]:
-                  bad.append(f'{e["id"]}: index {e["sha256"][:12]} != content {h[:12]}')
-          if bad:
-              print("\n".join(bad)); sys.exit(1)
-          print(f'{len(ix["bindings"])} entries, hashes consistent')
+          import json, jsonschema
+          schema = json.load(open("gtme/spec/schemas/registry-index.schema.json"))
+          jsonschema.validate(json.load(open("index.json")), schema)
+          print("index.json valid against registry-index.schema.json")
           PY

@@ -1,0 +1,103 @@
+# typesafe/ask — ask Jev (TypeSafe) questions about one record: one POST to /v1/systemone per record.
+#
+# State: the facts Jev reads, built upstream as ONE JSON text field `typesafe.state` (a sql/transform
+# using json_object(...) over the record's fields). Questions come from step config and are passed
+# through unchanged (noul, choice or score, as Jev defines them); every answer lands in one object
+# field, `typesafe.answers`, keyed by question name. Read one back with json_extract, e.g.
+#   json_extract(a.value, '$.k1.noul')            -- noul probability
+#   json_extract(a.value, '$.f2.choice')          -- choice label
+# Works on any gtme entity type (entity_type "*"); tested on companies and people.
+#
+# Things to know:
+#  - Cache: gtme treats `typesafe.answers` as current for freshness_days, whatever the state, the
+#    questions or the model were when it was written. After changing any of them, set `cache: 0d` on
+#    the step (or answers from the old setup are reused).
+#  - One ask step per record: a second typesafe/ask step on the same record finds typesafe.answers
+#    already current and is skipped. Put every question in one step.
+#  - Cost is an estimate per record (cost_per_record_usd), not read from the response.
+#
+# Endpoint: POST https://api.typesafe.ai/v1/systemone
+# Auth:     Bearer token
+# Docs:     https://docs.typesafe.ai/api/system-one (state is any string, object or array, so one
+#           binding serves any entity; errors: https://docs.typesafe.ai/api/errors)
+id: typesafe/ask
+version: 1
+role: enrich
+entity_type: "*"
+
+needs:
+  type: object
+  required: [typesafe.state]
+  properties:
+    typesafe.state: { type: string }
+
+provides:
+  type: object
+  additionalProperties: false
+  properties:
+    typesafe.answers: { type: object }
+    typesafe.model: { type: string }
+
+config_schema:
+  type: object
+  additionalProperties: false
+  required: [questions]
+  properties:
+    questions:
+      type: object
+      description: Jev questions keyed by name (noul, choice or score), passed through unchanged
+    model:
+      type: string
+      default: "jev-1.14.0"
+    long_context:
+      type: string
+      enum: ["true"]
+      description: Set to "true" to send TypeSafe-Danger-Zone-Long-Context, for states beyond the model's standard context (a longer request otherwise returns 400 max_tokens_exceeded)
+    cost_per_record_usd:
+      type: number
+      default: 0.0001
+      description: Estimated dollars per call; Jev bills input tokens only ($0.042 per million)
+    base_url:
+      type: string
+      default: "https://api.typesafe.ai"
+
+credentials: [TYPESAFE_API_KEY]
+freshness_days: 30
+
+auth:
+  type: bearer
+  env: TYPESAFE_API_KEY
+
+request:
+  method: POST
+  url: "{{config.base_url}}/v1/systemone"
+  headers:
+    TypeSafe-Danger-Zone-Long-Context: "{{config.long_context}}"
+  body:
+    model: "{{config.model}}"
+    state: "{{record.typesafe.state}}"
+    questions: "{{config.questions}}"
+
+extract:
+  records: "."
+  fields:
+    typesafe.answers: answers
+    typesafe.model: model
+
+errors:
+  "401": { verdict: fail_run, class: auth, reason: TYPESAFE_API_KEY rejected }
+  "403": { verdict: fail_run, class: auth, reason: TYPESAFE_API_KEY rejected }
+  "429": { verdict: retry, class: rate_limit, reason: TypeSafe rate limit }
+  "5xx": { verdict: retry, class: provider, reason: TypeSafe transient error }
+  "4xx": { verdict: fail_record, reason: TypeSafe rejected this record's request }
+
+retry:
+  max_attempts: 4
+  backoff_seconds: 2
+
+# Jev bills input tokens only ($0.042 per million on jev-1.14.0), so one call costs
+# about $0.00005 per 1,200 tokens of state plus questions. The default below assumes
+# about 2,400 tokens; set cost_per_record_usd to match your question set.
+cost:
+  per: record
+  amount_usd: "{{config.cost_per_record_usd}}"

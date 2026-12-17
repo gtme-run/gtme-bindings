@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-09-29T20:55:17Z",
+  "generated_at": "2026-12-17T01:29:55Z",
   "bindings": [
     {
       "id": "hubspot/contact-search",
@@ -97,6 +97,47 @@
       "sha256": "fbf736758a68e04882a55b6757239a26817b310afd2896680757505e4521a817",
       "tier": "verified",
       "since": "2026-09-27"
+    },
+    {
+      "id": "apollo/organization-enrich",
+      "description": "Look up a company in Apollo by domain, LinkedIn URL or website: headcount, industry, location, founded year, short description and the technologies Apollo lists for it. One credit per company found.",
+      "vendor": "apollo",
+      "role": "enrich",
+      "entity_type": "company",
+      "needs": [
+        "company_domain",
+        "company_linkedin_url",
+        "company_website",
+        "company_name"
+      ],
+      "provides": [
+        "company_name",
+        "company_domain",
+        "company_website",
+        "company_linkedin_url",
+        "company_employees",
+        "company_industry",
+        "apollo.org_id",
+        "apollo.primary_domain",
+        "apollo.short_description",
+        "apollo.founded_year",
+        "apollo.city",
+        "apollo.state",
+        "apollo.country",
+        "apollo.technologies"
+      ],
+      "credentials": [
+        "APOLLO_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "apollo-organization-enrich",
+        "ref": "main",
+        "sha": "95e29bf4b3bd94f0e4ad03d08a43cf097ec60b00"
+      },
+      "sha256": "7801a317d1944247cbfc82021fd87e8247635ef09fe53d21f7eefdf4c6493d51",
+      "tier": "verified",
+      "since": "2026-12-17"
     },
     {
       "id": "attio/assert",
@@ -232,10 +273,10 @@
         "linkedin_url",
         "linkedin_internal_url",
         "linkedin_sales_nav_url",
-        "harvest.author_headline",
-        "harvest.author_profile_id",
-        "harvest.author_public_id",
         "harvest.author_url",
+        "harvest.author_public_id",
+        "harvest.author_profile_id",
+        "harvest.author_headline",
         "harvest.post_id",
         "harvest.post_url",
         "harvest.post_content",
@@ -263,6 +304,9 @@
       "vendor": "neverbounce",
       "role": "enrich",
       "entity_type": "person",
+      "needs": [
+        "email"
+      ],
       "provides": [
         "neverbounce.result",
         "neverbounce.suggested_correction"
@@ -274,11 +318,37 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "neverbounce-verify",
         "ref": "main",
-        "sha": "44bc550969fd722b6cbccb94f3cea783a9266de6"
+        "sha": "6866eb3ad4fd21f2b8c800a5a38ee90e4a3c28ab"
       },
-      "sha256": "7d5569dfcef5d7c953a7e6d4cdd5e1666b6550867e7113baa484f92846e341a7",
+      "sha256": "60f91716deda577841d80808897510fe2f4692ddd32ca5c1424fd35458da7c48",
       "tier": "verified",
       "since": "2026-11-03"
+    },
+    {
+      "id": "typesafe/ask",
+      "description": "Ask Jev (TypeSafe) noul, choice and score questions about any record, of any entity type, from a state built upstream; all answers land in typesafe.answers.",
+      "vendor": "typesafe",
+      "role": "enrich",
+      "entity_type": "*",
+      "needs": [
+        "typesafe.state"
+      ],
+      "provides": [
+        "typesafe.answers",
+        "typesafe.model"
+      ],
+      "credentials": [
+        "TYPESAFE_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "typesafe-ask",
+        "ref": "main",
+        "sha": "b63c8ca004ef4312750925dbfac284ba3b97dc69"
+      },
+      "sha256": "53c837e9eb42bcadf6170f34e14e04d9ef9eac4571281175943da4778bd5c36c",
+      "tier": "verified",
+      "since": "2026-12-14"
     },
     {
       "id": "harvest/company",
@@ -286,6 +356,12 @@
       "vendor": "harvest",
       "role": "enrich",
       "entity_type": "company",
+      "needs": [
+        "company_linkedin_url",
+        "company_name",
+        "harvest.company_universal_name",
+        "harvest.company_id"
+      ],
       "provides": [
         "company_name",
         "company_website",
@@ -376,6 +452,9 @@
       "vendor": "harvest",
       "role": "traverse",
       "entity_type": "person",
+      "needs": [
+        "harvest.company_id"
+      ],
       "provides": [
         "first_name",
         "last_name",
