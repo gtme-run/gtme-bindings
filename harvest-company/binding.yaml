@@ -1,0 +1,158 @@
+# harvest/company — one LinkedIn company page, from HarvestAPI's Get Company endpoint.
+#
+# Looks the company up by whichever the record has first: its LinkedIn URL, its universal name
+# (the slug in the URL) or its numeric LinkedIn id. Provides the page's profile: gtme's company
+# fields where one exists, everything else under harvest.*. harvest.company_id is the id the
+# Harvest lead searches take. List fields are arrays of strings:
+#   harvest.headquarters / harvest.locations   "<city>, <area>, <country>" per office
+#   harvest.industries / harvest.specialities  names
+#   harvest.similar_companies / harvest.affiliated_pages   "<id>|<name>|<LinkedIn URL>"
+# company_name, company_linkedin_url, company_website and company_domain are kept when the record
+# already has them.
+#
+# Endpoint: GET https://api.harvestapi.io/linkedin/company?query=
+# Auth:     X-API-Key header
+# Docs:     https://docs.harvestapi.io/linkedin-api-reference/company/get
+# Cost:     one request per company; Harvest reports $0.0023 a lookup on the Pro plan. Set
+#           cost_per_record_usd to your rate (unset records $0).
+
+id: harvest/company
+version: 1
+role: enrich
+entity_type: company
+
+needs:
+  type: object
+  anyOf:
+    - required: [company_linkedin_url]
+    - required: [harvest.company_universal_name]
+    - required: [harvest.company_id]
+  properties:
+    company_linkedin_url: { type: string }
+    company_name: { type: string }
+    company_website: { type: string }
+    company_domain: { type: string }
+    harvest.company_universal_name: { type: string }
+    harvest.company_id: { type: string }
+
+provides:
+  type: object
+  additionalProperties: false
+  properties:
+    company_name: { type: string }
+    company_website: { type: string }
+    company_domain: { type: string }
+    company_linkedin_url: { type: string }
+    company_employees: { type: integer }
+    company_industry: { type: string }
+    harvest.company_id: { type: string }
+    harvest.company_universal_name: { type: string }
+    harvest.tagline: { type: string }
+    harvest.description: { type: string }
+    harvest.company_type: { type: string }
+    harvest.employee_range_start: { type: integer }
+    harvest.employee_range_end: { type: integer }
+    harvest.follower_count: { type: integer }
+    harvest.founded_year: { type: integer }
+    harvest.phone: { type: string }
+    harvest.headquarters: { type: array, items: { type: string } }
+    harvest.locations: { type: array, items: { type: string } }
+    harvest.industries: { type: array, items: { type: string } }
+    harvest.specialities: { type: array, items: { type: string } }
+    harvest.logo_url: { type: string }
+    harvest.page_type: { type: string }
+    harvest.page_verified: { type: boolean }
+    harvest.active: { type: boolean }
+    harvest.showcase: { type: boolean }
+    harvest.paid_company: { type: boolean }
+    harvest.job_search_url: { type: string }
+    harvest.similar_companies: { type: array, items: { type: string } }
+    harvest.affiliated_pages: { type: array, items: { type: string } }
+
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    cost_per_record_usd:
+      type: number
+      minimum: 0
+      description: Dollars per lookup (one request per company), from your Harvest plan
+    base_url:
+      type: string
+      default: "https://api.harvestapi.io"
+      description: Override the API host (testing)
+
+credentials: [HARVEST_API_KEY]
+freshness_days: 30
+
+auth:
+  type: header
+  name: X-API-Key
+  env: HARVEST_API_KEY
+
+request:
+  method: GET
+  url: "{{config.base_url}}/linkedin/company"
+  query:
+    query: "{{ record.company_linkedin_url | default: record.harvest.company_universal_name | default: record.harvest.company_id }}"
+
+extract:
+  records: element
+  fields:
+    company_name: { path: name, skip_if_input: true }
+    company_linkedin_url: { path: linkedinUrl, transform: linkedin_url, skip_if_input: true }
+    company_website: { path: website, skip_if_input: true }
+    company_domain: { path: website, transform: domain, skip_if_input: true }
+    company_employees: { path: employeeCount, absent: [0] }
+    company_industry: industries.0.name
+    harvest.company_id: id
+    harvest.company_universal_name: universalName
+    harvest.tagline: tagline
+    harvest.description: description
+    harvest.company_type: companyType
+    harvest.employee_range_start: employeeCountRange.start
+    harvest.employee_range_end: employeeCountRange.end
+    harvest.follower_count: { path: followerCount, absent: [0] }
+    harvest.founded_year: foundedOn.year
+    harvest.phone: phone
+    harvest.headquarters:
+      each: locations
+      template: "{% if item.headquarter %}{{ item.city }}, {{ item.geographicArea }}, {{ item.country }}{% endif %}"
+    harvest.locations:
+      each: locations
+      template: "{{ item.city }}, {{ item.geographicArea }}, {{ item.country }}"
+    harvest.industries:
+      each: industries
+      template: "{{ item.name }}"
+    harvest.specialities:
+      each: specialities
+      template: "{{ item }}"
+    harvest.logo_url: logo
+    harvest.page_type: pageType
+    harvest.page_verified: pageVerified
+    harvest.active: active
+    harvest.showcase: showcase
+    harvest.paid_company: paidCompany
+    harvest.job_search_url: jobSearchUrl
+    harvest.similar_companies:
+      each: similarOrganizations
+      template: "{{ item.id }}|{{ item.name }}|{{ item.linkedinUrl }}"
+    harvest.affiliated_pages:
+      each: affiliatedPages
+      template: "{{ item.id }}|{{ item.name }}|{{ item.linkedinUrl }}"
+
+errors:
+  "401": { verdict: fail_run, class: auth, reason: HARVEST_API_KEY rejected }
+  "403": { verdict: fail_run, class: auth, reason: "the key's plan or scope does not cover company lookup" }
+  "404": { verdict: skip, reason: company not found }
+  "429": { verdict: retry, class: rate_limit, reason: Harvest rate limit }
+  "5xx": { verdict: retry, class: provider, reason: Harvest transient error }
+  "4xx": { verdict: fail_record, reason: Harvest rejected this record's request }
+
+retry:
+  max_attempts: 4
+  backoff_seconds: 2
+
+cost:
+  per: record
+  amount_usd: "{{config.cost_per_record_usd}}"

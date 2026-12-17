@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17T01:27:33Z",
+  "generated_at": "2026-12-17T01:42:40Z",
   "bindings": [
     {
       "id": "hubspot/contact-search",
@@ -347,6 +347,149 @@
         "sha": "b63c8ca004ef4312750925dbfac284ba3b97dc69"
       },
       "sha256": "53c837e9eb42bcadf6170f34e14e04d9ef9eac4571281175943da4778bd5c36c",
+      "tier": "verified",
+      "since": "2026-12-14"
+    },
+    {
+      "id": "harvest/company",
+      "description": "Get one LinkedIn company page with HarvestAPI by URL, universal name or id: the company id the Harvest lead searches need, plus website, headcount, industries, locations, description and the rest of the profile.",
+      "vendor": "harvest",
+      "role": "enrich",
+      "entity_type": "company",
+      "needs": [
+        "company_linkedin_url",
+        "company_name",
+        "company_website",
+        "company_domain",
+        "harvest.company_universal_name",
+        "harvest.company_id"
+      ],
+      "provides": [
+        "company_name",
+        "company_website",
+        "company_domain",
+        "company_linkedin_url",
+        "company_employees",
+        "company_industry",
+        "harvest.company_id",
+        "harvest.company_universal_name",
+        "harvest.tagline",
+        "harvest.description",
+        "harvest.company_type",
+        "harvest.employee_range_start",
+        "harvest.employee_range_end",
+        "harvest.follower_count",
+        "harvest.founded_year",
+        "harvest.phone",
+        "harvest.headquarters",
+        "harvest.locations",
+        "harvest.industries",
+        "harvest.specialities",
+        "harvest.logo_url",
+        "harvest.page_type",
+        "harvest.page_verified",
+        "harvest.active",
+        "harvest.showcase",
+        "harvest.paid_company",
+        "harvest.job_search_url",
+        "harvest.similar_companies",
+        "harvest.affiliated_pages"
+      ],
+      "credentials": [
+        "HARVEST_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "harvest-company",
+        "ref": "main",
+        "sha": "0e9b964689bd8e5eff2c4ec242449743033748eb"
+      },
+      "sha256": "10a3f864bffe8feecf1467fbedd3b9e1ef462527f1e806c321002590414a2b5a",
+      "tier": "verified",
+      "since": "2026-12-14"
+    },
+    {
+      "id": "harvest/lead-search",
+      "description": "Search LinkedIn people with HarvestAPI lead search, every documented filter as optional config (titles, seniority, companies, locations, schools, industries, excludes, Sales Navigator URL).",
+      "vendor": "harvest",
+      "role": "source",
+      "entity_type": "person",
+      "provides": [
+        "first_name",
+        "last_name",
+        "linkedin_url",
+        "linkedin_internal_url",
+        "linkedin_sales_nav_url",
+        "location",
+        "title",
+        "company_name",
+        "company_linkedin_url",
+        "harvest.person_id",
+        "harvest.open_profile",
+        "harvest.premium",
+        "harvest.picture_url",
+        "harvest.current_company_id",
+        "harvest.position_description",
+        "harvest.position_start_year",
+        "harvest.position_start_month",
+        "harvest.in_role_months",
+        "harvest.at_company_months",
+        "harvest.positions"
+      ],
+      "credentials": [
+        "HARVEST_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "harvest-lead-search",
+        "ref": "main",
+        "sha": "0e9b964689bd8e5eff2c4ec242449743033748eb"
+      },
+      "sha256": "8a26cfc8a55e5ff6f4bf4d59d29f16e73cdb6a5215e767e2ee24321a06943233",
+      "tier": "verified",
+      "since": "2026-12-14"
+    },
+    {
+      "id": "harvest/company-lead-search",
+      "description": "HarvestAPI lead search run once per company record (its LinkedIn id as current company), with every other filter as optional config; traverse company to person.",
+      "vendor": "harvest",
+      "role": "traverse",
+      "entity_type": "person",
+      "needs": [
+        "harvest.company_id"
+      ],
+      "provides": [
+        "first_name",
+        "last_name",
+        "linkedin_url",
+        "linkedin_internal_url",
+        "linkedin_sales_nav_url",
+        "location",
+        "title",
+        "company_name",
+        "company_linkedin_url",
+        "harvest.person_id",
+        "harvest.open_profile",
+        "harvest.premium",
+        "harvest.picture_url",
+        "harvest.current_company_id",
+        "harvest.position_description",
+        "harvest.position_start_year",
+        "harvest.position_start_month",
+        "harvest.in_role_months",
+        "harvest.at_company_months",
+        "harvest.positions"
+      ],
+      "credentials": [
+        "HARVEST_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "harvest-company-lead-search",
+        "ref": "main",
+        "sha": "0e9b964689bd8e5eff2c4ec242449743033748eb"
+      },
+      "sha256": "2807390bb265e1cd5a8e357b6b45c9a0333660c87ae703905afa5679687acaec",
       "tier": "verified",
       "since": "2026-12-14"
     }

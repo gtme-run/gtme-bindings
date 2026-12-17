@@ -1,0 +1,45 @@
+{
+  "note": "Synthetic, in the shape of GET /linkedin/company (element = the Company schema).",
+  "config": {},
+  "input": { "company_linkedin_url": "https://www.linkedin.com/company/acme-inc" },
+  "responses": [
+    {
+      "match": "GET /linkedin/company",
+      "status": 200,
+      "body": {
+        "status": 200,
+        "cost": 0.0023,
+        "element": {
+          "id": "10000001",
+          "universalName": "acme-inc",
+          "linkedinUrl": "https://www.linkedin.com/company/acme-inc/",
+          "name": "Acme Inc",
+          "tagline": "Billing software for gyms",
+          "website": "https://acme.example",
+          "logo": "https://media.example/acme-logo.png",
+          "foundedOn": { "month": null, "year": 2019, "day": null },
+          "employeeCount": 42,
+          "employeeCountRange": { "start": 11, "end": 50 },
+          "followerCount": 1234,
+          "description": "Acme makes billing software for independent gyms.",
+          "companyType": "Privately Held",
+          "phone": null,
+          "locations": [
+            { "city": "Austin", "geographicArea": "TX", "country": "US", "headquarter": true, "description": "Headquarters" },
+            { "city": "London", "geographicArea": "England", "country": "GB", "headquarter": false }
+          ],
+          "specialities": ["Billing", "Payments"],
+          "industries": [ { "id": "4", "name": "Software Development", "title": "Software Development" } ],
+          "active": true,
+          "jobSearchUrl": "https://www.linkedin.com/jobs/search?f_C=10000001",
+          "pageVerified": false,
+          "pageType": "COMPANY",
+          "showcase": false,
+          "paidCompany": false,
+          "similarOrganizations": [ { "id": "20000002", "name": "Globex", "linkedinUrl": "https://www.linkedin.com/company/globex/" } ],
+          "affiliatedPages": []
+        }
+      }
+    }
+  ]
+}

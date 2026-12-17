@@ -1,0 +1,272 @@
+# harvest/lead-search — HarvestAPI's Search Leads as a plain people search (source). Every
+# documented filter is optional config; set the ones you need (current_companies takes company
+# ids or URLs). To search per company record, use harvest/company-lead-search instead.
+#
+# Harvest matches anyone with a matching job among their current jobs, and the first listed job is
+# not always the matching one. title, company_name, company_linkedin_url, harvest.current_company_id
+# and the tenure fields come from the FIRST listed job; harvest.positions lists every current job as
+# "<companyId>|<months in role>|<title>", so a sql/filter can pick the job at a given company
+# (json_each over the field). linkedin_url is the public profile URL; an internal /in/ACw... URL is
+# stored as linkedin_internal_url instead (the linkedin transform routes by shape).
+# `limit` is required: it caps people and stops paging (25 per page; Harvest clamps page at 100).
+# Identity: people are keyed by linkedin_url. A lead whose URL is internal (/in/ACw...) has no
+# public URL, and this search provides no company_domain, so gtme keys that person by name alone:
+# same-named people anywhere become one record. Follow with harvest/profile, which resolves the
+# public linkedin_url, before relying on identity.
+#
+# Endpoint: GET https://api.harvestapi.io/linkedin/lead-search
+# Auth:     X-API-Key header
+# Docs:     https://docs.harvestapi.io/linkedin-api-reference/leads/search-leads
+# Cost:     per request (one per page); set cost_per_request_usd to your Harvest rate.
+
+id: harvest/lead-search
+version: 1
+role: source
+entity_type: person
+
+provides:
+  type: object
+  additionalProperties: false
+  properties:
+    first_name: { type: string }
+    last_name: { type: string }
+    linkedin_url: { type: string }
+    linkedin_internal_url: { type: string }
+    linkedin_sales_nav_url: { type: string }
+    location: { type: string }
+    title: { type: string }
+    company_name: { type: string }
+    company_linkedin_url: { type: string }
+    harvest.person_id: { type: string }
+    harvest.open_profile: { type: boolean }
+    harvest.premium: { type: boolean }
+    harvest.picture_url: { type: string }
+    harvest.current_company_id: { type: string }
+    harvest.position_description: { type: string }
+    harvest.position_start_year: { type: integer }
+    harvest.position_start_month: { type: [integer, string] }
+    harvest.in_role_months: { type: [integer, string] }
+    harvest.at_company_months: { type: [integer, string] }
+    harvest.positions: { type: array, items: { type: string } }
+
+config_schema:
+  type: object
+  additionalProperties: false
+  required: [limit]
+  properties:
+    search:
+      type: string
+      description: "Search query: fuzzy, supports LinkedIn's search operators"
+    current_companies:
+      type: string
+      description: "Current company ids or URLs, comma separated (max 50)"
+    past_companies:
+      type: string
+      description: "Past company ids or URLs, comma separated (max 50)"
+    locations:
+      type: string
+      description: "Location text, comma separated (max 70)"
+    geo_ids:
+      type: string
+      description: "LinkedIn geo ids, comma separated; overrides locations"
+    schools:
+      type: string
+      description: "School ids or URLs, comma separated (max 50)"
+    current_job_titles:
+      type: string
+      description: "Current job titles, comma separated (max 70)"
+    past_job_titles:
+      type: string
+      description: "Past job titles, comma separated (max 70)"
+    first_names:
+      type: string
+      description: "First names, comma separated (max 70)"
+    last_names:
+      type: string
+      description: "Last names, comma separated (max 70)"
+    industry_ids:
+      type: string
+      description: "Industry ids, comma separated (max 70)"
+    years_at_current_company_ids:
+      type: string
+      description: "Years-at-current-company ids, comma separated"
+    years_of_experience_ids:
+      type: string
+      description: "Years-of-experience ids, comma separated"
+    seniority_level_ids:
+      type: string
+      description: "Seniority level ids, comma separated (e.g. 320 Owner/Partner, 310 CXO, 300 VP, 220 Director)"
+    function_ids:
+      type: string
+      description: "Job function ids, comma separated"
+    recently_changed_jobs:
+      type: boolean
+      description: "Only people who changed jobs in the last 90 days"
+    posted_on_linkedin:
+      type: boolean
+      description: "Only people who posted on LinkedIn in the last 30 days"
+    profile_languages:
+      type: string
+      description: "Profile languages, comma separated"
+    company_headcount:
+      type: string
+      description: "Company headcount ranges, comma separated"
+    company_headquarter_locations:
+      type: string
+      description: "Company headquarter location text, comma separated (max 70)"
+    exclude_locations:
+      type: string
+      description: "Locations to exclude, comma separated (max 70)"
+    exclude_geo_ids:
+      type: string
+      description: "Geo ids to exclude, comma separated (max 70)"
+    exclude_current_companies:
+      type: string
+      description: "Current companies to exclude, comma separated (max 50)"
+    exclude_past_companies:
+      type: string
+      description: "Past companies to exclude, comma separated (max 50)"
+    exclude_schools:
+      type: string
+      description: "Schools to exclude, comma separated (max 50)"
+    exclude_current_job_titles:
+      type: string
+      description: "Current job titles to exclude, comma separated (max 70)"
+    exclude_past_job_titles:
+      type: string
+      description: "Past job titles to exclude, comma separated (max 70)"
+    exclude_industry_ids:
+      type: string
+      description: "Industry ids to exclude, comma separated (max 70)"
+    exclude_seniority_level_ids:
+      type: string
+      description: "Seniority level ids to exclude, comma separated (max 20)"
+    exclude_function_ids:
+      type: string
+      description: "Function ids to exclude, comma separated (max 30)"
+    exclude_company_headquarter_locations:
+      type: string
+      description: "Company headquarter locations to exclude, comma separated (max 70)"
+    sales_nav_url:
+      type: string
+      description: "A Sales Navigator search URL; overrides every other filter"
+    session_id:
+      type: string
+      description: "Keep pages on one Harvest resource for consistent paging (slower)"
+    use_private_pool:
+      type: string
+      enum: ["true"]
+      description: "\"true\" to use your private pool of resources"
+    required_account_id:
+      type: string
+      description: "Which private-pool account to use"
+    limit:
+      type: integer
+      minimum: 1
+      description: "Stop after this many people (25 per page; required, it caps spend)"
+    cost_per_request_usd:
+      type: number
+      minimum: 0
+      description: "Dollars per page (one request), from your Harvest plan"
+    base_url:
+      type: string
+      default: "https://api.harvestapi.io"
+      description: Override the API host (testing)
+
+credentials: [HARVEST_API_KEY]
+freshness_days: 30
+
+auth:
+  type: header
+  name: X-API-Key
+  env: HARVEST_API_KEY
+
+request:
+  method: GET
+  url: "{{config.base_url}}/linkedin/lead-search"
+  query:
+    search: "{{config.search}}"
+    currentCompanies: "{{config.current_companies}}"
+    pastCompanies: "{{config.past_companies}}"
+    locations: "{{config.locations}}"
+    geoIds: "{{config.geo_ids}}"
+    schools: "{{config.schools}}"
+    currentJobTitles: "{{config.current_job_titles}}"
+    pastJobTitles: "{{config.past_job_titles}}"
+    firstNames: "{{config.first_names}}"
+    lastNames: "{{config.last_names}}"
+    industryIds: "{{config.industry_ids}}"
+    yearsAtCurrentCompanyIds: "{{config.years_at_current_company_ids}}"
+    yearsOfExperienceIds: "{{config.years_of_experience_ids}}"
+    seniorityLevelIds: "{{config.seniority_level_ids}}"
+    functionIds: "{{config.function_ids}}"
+    recentlyChangedJobs: "{{config.recently_changed_jobs}}"
+    postedOnLinkedin: "{{config.posted_on_linkedin}}"
+    profileLanguages: "{{config.profile_languages}}"
+    companyHeadcount: "{{config.company_headcount}}"
+    companyHeadquarterLocations: "{{config.company_headquarter_locations}}"
+    excludeLocations: "{{config.exclude_locations}}"
+    excludeGeoIds: "{{config.exclude_geo_ids}}"
+    excludeCurrentCompanies: "{{config.exclude_current_companies}}"
+    excludePastCompanies: "{{config.exclude_past_companies}}"
+    excludeSchools: "{{config.exclude_schools}}"
+    excludeCurrentJobTitles: "{{config.exclude_current_job_titles}}"
+    excludePastJobTitles: "{{config.exclude_past_job_titles}}"
+    excludeIndustryIds: "{{config.exclude_industry_ids}}"
+    excludeSeniorityLevelIds: "{{config.exclude_seniority_level_ids}}"
+    excludeFunctionIds: "{{config.exclude_function_ids}}"
+    excludeCompanyHeadquarterLocations: "{{config.exclude_company_headquarter_locations}}"
+    salesNavUrl: "{{config.sales_nav_url}}"
+    sessionId: "{{config.session_id}}"
+    usePrivatePool: "{{config.use_private_pool}}"
+    requiredAccountId: "{{config.required_account_id}}"
+
+pagination:
+  strategy: page
+  param: page
+  in: query
+  page_size: 25
+  max: 100
+  termination:
+    empty_records: true
+    short_page: true
+
+extract:
+  records: elements
+  fields:
+    first_name: firstName
+    last_name: lastName
+    linkedin_url: { path: linkedinUrl, transform: linkedin }
+    location: location.linkedinText
+    title: currentPositions.0.title
+    company_name: currentPositions.0.companyName
+    company_linkedin_url: { path: currentPositions.0.companyLinkedinUrl, transform: linkedin_url }
+    harvest.person_id: id
+    harvest.open_profile: openProfile
+    harvest.premium: premium
+    harvest.picture_url: pictureUrl
+    harvest.current_company_id: currentPositions.0.companyId
+    harvest.position_description: currentPositions.0.description
+    harvest.position_start_year: currentPositions.0.startedOn.year
+    harvest.position_start_month: currentPositions.0.startedOn.month
+    harvest.in_role_months: currentPositions.0.tenureAtPosition.numMonths
+    harvest.at_company_months: currentPositions.0.tenureAtCompany.numMonths
+    harvest.positions:
+      each: currentPositions
+      template: "{{ item.companyId }}|{{ item.tenureAtPosition.numMonths }}|{{ item.title }}"
+
+errors:
+  "401": { verdict: fail_run, class: auth, reason: HARVEST_API_KEY rejected }
+  "400": { verdict: fail_run, reason: "Harvest rejected the search filters (check list caps and formats)" }
+  "403": { verdict: fail_run, class: auth, reason: "the key's plan or scope does not cover lead search" }
+  "429": { verdict: retry, class: rate_limit, reason: Harvest rate limit }
+  "5xx": { verdict: retry, class: provider, reason: Harvest transient error }
+  "4xx": { verdict: fail_record, reason: Harvest rejected this request }
+
+retry:
+  max_attempts: 4
+  backoff_seconds: 2
+
+cost:
+  per: request
+  amount_usd: "{{config.cost_per_request_usd}}"
