@@ -402,9 +402,9 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "harvest-company",
         "ref": "main",
-        "sha": "0e9b964689bd8e5eff2c4ec242449743033748eb"
+        "sha": "2036b3789bf9479030463ccb420270ff992af167"
       },
-      "sha256": "10a3f864bffe8feecf1467fbedd3b9e1ef462527f1e806c321002590414a2b5a",
+      "sha256": "c53bdbe96b562f0ef355916507c8b73c1f05dfb2bfa1b3d60cc1139af6de3355",
       "tier": "verified",
       "since": "2026-12-14"
     },
