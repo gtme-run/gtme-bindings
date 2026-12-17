@@ -43,7 +43,7 @@ REPO_URL = "github.com/gtme-run/gtme-bindings"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, "index.json")
 HASH = os.path.join(ROOT, "scripts", "hash.sh")
-PLACEHOLDER = "TODO: one sentence on what this binding does and what it costs."
+PLACEHOLDER = "(write one sentence: what this binding does and what it costs)"
 
 # Key order of a binding entry, as the index has always written it.
 ORDER = ["id", "description", "vendor", "role", "entity_type", "needs",
