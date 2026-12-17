@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17T01:42:40Z",
+  "generated_at": "2026-12-17T02:55:21Z",
   "bindings": [
     {
       "id": "hubspot/contact-search",
@@ -492,6 +492,67 @@
       "sha256": "2807390bb265e1cd5a8e357b6b45c9a0333660c87ae703905afa5679687acaec",
       "tier": "verified",
       "since": "2026-12-14"
+    },
+    {
+      "id": "harvest/company-job-search",
+      "description": "HarvestAPI job search run once per company record (its LinkedIn id as companyId), with every other filter as optional config; traverse company to job_posting, one request per page of 25.",
+      "vendor": "harvest",
+      "role": "traverse",
+      "entity_type": "job_posting",
+      "needs": [
+        "harvest.company_id"
+      ],
+      "provides": [
+        "url",
+        "title",
+        "location",
+        "posted_at",
+        "company_name",
+        "harvest.job_id",
+        "harvest.company_universal_name",
+        "harvest.easy_apply"
+      ],
+      "credentials": [
+        "HARVEST_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "harvest-company-job-search",
+        "ref": "main",
+        "sha": "96f6ed86b99b31bbeeb64c0101aa65187b2f9f78"
+      },
+      "sha256": "b7a90095b664d543659c1ed12982e72e36393d4ec8f15d98e110a504279c6f75",
+      "tier": "verified",
+      "since": "2026-12-17"
+    },
+    {
+      "id": "harvest/job-search",
+      "description": "Search LinkedIn job posts with HarvestAPI job search, every documented filter as optional config (title keywords, company id, location, workplace and employment type, salary, posted within, experience, industry, function); one request per page of 25.",
+      "vendor": "harvest",
+      "role": "source",
+      "entity_type": "job_posting",
+      "provides": [
+        "url",
+        "title",
+        "location",
+        "posted_at",
+        "company_name",
+        "harvest.job_id",
+        "harvest.company_universal_name",
+        "harvest.easy_apply"
+      ],
+      "credentials": [
+        "HARVEST_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "harvest-job-search",
+        "ref": "main",
+        "sha": "96f6ed86b99b31bbeeb64c0101aa65187b2f9f78"
+      },
+      "sha256": "8baee6c86f0efa3ac64f417da1487fcb7a8b30ce8810bd0660e9e1ee914f48c9",
+      "tier": "verified",
+      "since": "2026-12-17"
     }
   ]
 }
