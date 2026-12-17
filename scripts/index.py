@@ -217,11 +217,15 @@ def main():
 
     if args.check:
         if dump(new_ix) != text:
-            stale = [n["id"] for o, n in zip(ix["bindings"], new_ix["bindings"]) if o != n]
-            if len(new_ix["bindings"]) != len(ix["bindings"]):
-                stale.append("(rows added)")
-            problems.append("index.json is stale for: " + ", ".join(stale)
-                            + " (run scripts/index.py)")
+            for o, n in zip(ix["bindings"], new_ix["bindings"]):
+                if o == n:
+                    continue
+                if o.get("sha256") != n.get("sha256"):
+                    problems.append(f"{n['id']}: its folder changed since it was pinned "
+                                    f"(commit the change, then scripts/index.py --pin {n['id']})")
+                else:
+                    problems.append(f"{n['id']}: index row does not match its binding "
+                                    f"(run scripts/index.py)")
         problems += check_pins(ix)
         for p in problems:
             print(p)
@@ -241,6 +245,9 @@ def main():
         print("index.json updated")
     else:
         print("index.json already current")
+    # A rewritten sha256 that the pinned commit doesn't hold: say so now,
+    # not in CI.
+    problems += [p for p in check_pins(new_ix) if p not in problems]
     for p in problems:
         print(p)
     return 1 if problems else 0
