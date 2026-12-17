@@ -114,7 +114,7 @@ extract:
     harvest.employee_range_end: employeeCountRange.end
     harvest.follower_count: { path: followerCount, absent: [0] }
     harvest.founded_year: foundedOn.year
-    harvest.phone: phone
+    harvest.phone: phone.number
     harvest.headquarters:
       each: locations
       template: "{% if item.headquarter %}{{ item.city }}, {{ item.geographicArea }}, {{ item.country }}{% endif %}"
