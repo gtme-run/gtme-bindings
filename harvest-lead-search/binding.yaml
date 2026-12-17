@@ -9,6 +9,10 @@
 # (json_each over the field). linkedin_url is the public profile URL; an internal /in/ACw... URL is
 # stored as linkedin_internal_url instead (the linkedin transform routes by shape).
 # `limit` is required: it caps people and stops paging (25 per page; Harvest clamps page at 100).
+# Identity: people are keyed by linkedin_url. A lead whose URL is internal (/in/ACw...) has no
+# public URL, and this search provides no company_domain, so gtme keys that person by name alone:
+# same-named people anywhere become one record. Follow with harvest/profile, which resolves the
+# public linkedin_url, before relying on identity.
 #
 # Endpoint: GET https://api.harvestapi.io/linkedin/lead-search
 # Auth:     X-API-Key header
@@ -28,6 +32,7 @@ provides:
     last_name: { type: string }
     linkedin_url: { type: string }
     linkedin_internal_url: { type: string }
+    linkedin_sales_nav_url: { type: string }
     location: { type: string }
     title: { type: string }
     company_name: { type: string }
@@ -150,6 +155,7 @@ config_schema:
       description: "Keep pages on one Harvest resource for consistent paging (slower)"
     use_private_pool:
       type: string
+      enum: ["true"]
       description: "\"true\" to use your private pool of resources"
     required_account_id:
       type: string
@@ -160,6 +166,7 @@ config_schema:
       description: "Stop after this many people (25 per page; required, it caps spend)"
     cost_per_request_usd:
       type: number
+      minimum: 0
       description: "Dollars per page (one request), from your Harvest plan"
     base_url:
       type: string
@@ -250,6 +257,8 @@ extract:
 
 errors:
   "401": { verdict: fail_run, class: auth, reason: HARVEST_API_KEY rejected }
+  "400": { verdict: fail_run, reason: "Harvest rejected the search filters (check list caps and formats)" }
+  "403": { verdict: fail_run, class: auth, reason: "the key's plan or scope does not cover lead search" }
   "429": { verdict: retry, class: rate_limit, reason: Harvest rate limit }
   "5xx": { verdict: retry, class: provider, reason: Harvest transient error }
   "4xx": { verdict: fail_record, reason: Harvest rejected this request }

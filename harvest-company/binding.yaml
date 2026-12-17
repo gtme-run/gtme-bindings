@@ -7,7 +7,8 @@
 #   harvest.headquarters / harvest.locations   "<city>, <area>, <country>" per office
 #   harvest.industries / harvest.specialities  names
 #   harvest.similar_companies / harvest.affiliated_pages   "<id>|<name>|<LinkedIn URL>"
-# company_name and company_linkedin_url are kept when the record already has them.
+# company_name, company_linkedin_url, company_website and company_domain are kept when the record
+# already has them.
 #
 # Endpoint: GET https://api.harvestapi.io/linkedin/company?query=
 # Auth:     X-API-Key header
@@ -29,6 +30,8 @@ needs:
   properties:
     company_linkedin_url: { type: string }
     company_name: { type: string }
+    company_website: { type: string }
+    company_domain: { type: string }
     harvest.company_universal_name: { type: string }
     harvest.company_id: { type: string }
 
@@ -72,6 +75,7 @@ config_schema:
   properties:
     cost_per_record_usd:
       type: number
+      minimum: 0
       description: Dollars per lookup (one request per company), from your Harvest plan
     base_url:
       type: string
@@ -97,9 +101,9 @@ extract:
   fields:
     company_name: { path: name, skip_if_input: true }
     company_linkedin_url: { path: linkedinUrl, transform: linkedin_url, skip_if_input: true }
-    company_website: website
-    company_domain: { path: website, transform: domain }
-    company_employees: employeeCount
+    company_website: { path: website, skip_if_input: true }
+    company_domain: { path: website, transform: domain, skip_if_input: true }
+    company_employees: { path: employeeCount, absent: [0] }
     company_industry: industries.0.name
     harvest.company_id: id
     harvest.company_universal_name: universalName
@@ -108,7 +112,7 @@ extract:
     harvest.company_type: companyType
     harvest.employee_range_start: employeeCountRange.start
     harvest.employee_range_end: employeeCountRange.end
-    harvest.follower_count: followerCount
+    harvest.follower_count: { path: followerCount, absent: [0] }
     harvest.founded_year: foundedOn.year
     harvest.phone: phone
     harvest.headquarters:
@@ -139,6 +143,7 @@ extract:
 
 errors:
   "401": { verdict: fail_run, class: auth, reason: HARVEST_API_KEY rejected }
+  "403": { verdict: fail_run, class: auth, reason: "the key's plan or scope does not cover company lookup" }
   "404": { verdict: skip, reason: company not found }
   "429": { verdict: retry, class: rate_limit, reason: Harvest rate limit }
   "5xx": { verdict: retry, class: provider, reason: Harvest transient error }

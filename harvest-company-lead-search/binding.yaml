@@ -11,7 +11,14 @@
 # "<companyId>|<months in role>|<title>", so a sql/filter can pick the job at a given company
 # (json_each over the field). linkedin_url is the public profile URL; an internal /in/ACw... URL is
 # stored as linkedin_internal_url instead (the linkedin transform routes by shape).
-# `limit` is required: it caps people and stops paging (25 per page; Harvest clamps page at 100).
+# On this traverse those first-job fields can name a different company than the parent the person
+# is linked to; pick the parent's row from harvest.positions when it matters.
+# `limit` is required and set under `with:` (a step-level `limit:` fails plan, because the config
+# schema is checked first): it caps people per company and stops paging (25 per page).
+# Identity: people are keyed by linkedin_url. A lead whose URL is internal (/in/ACw...) has no
+# public URL, and this search provides no company_domain, so gtme keys that person by name alone:
+# same-named people anywhere become one record. Follow with harvest/profile, which resolves the
+# public linkedin_url, before relying on identity.
 #
 # Endpoint: GET https://api.harvestapi.io/linkedin/lead-search
 # Auth:     X-API-Key header
@@ -23,7 +30,7 @@ version: 1
 role: traverse
 from: company
 entity_type: person
-relation: { name: works_at, from: parent }
+relation: { name: works_at, from: record }
 
 needs:
   type: object
@@ -39,6 +46,7 @@ provides:
     last_name: { type: string }
     linkedin_url: { type: string }
     linkedin_internal_url: { type: string }
+    linkedin_sales_nav_url: { type: string }
     location: { type: string }
     title: { type: string }
     company_name: { type: string }
@@ -155,6 +163,7 @@ config_schema:
       description: "Keep pages on one Harvest resource for consistent paging (slower)"
     use_private_pool:
       type: string
+      enum: ["true"]
       description: "\"true\" to use your private pool of resources"
     required_account_id:
       type: string
@@ -162,9 +171,10 @@ config_schema:
     limit:
       type: integer
       minimum: 1
-      description: "Stop after this many people per company (25 per page; required, it caps spend)"
+      description: "Stop after this many people per company (25 per page; required, it caps spend). Set it under with:"
     cost_per_request_usd:
       type: number
+      minimum: 0
       description: "Dollars per page (one request), from your Harvest plan"
     base_url:
       type: string
@@ -254,6 +264,7 @@ extract:
 
 errors:
   "401": { verdict: fail_run, class: auth, reason: HARVEST_API_KEY rejected }
+  "403": { verdict: fail_run, class: auth, reason: "the key's plan or scope does not cover lead search" }
   "429": { verdict: retry, class: rate_limit, reason: Harvest rate limit }
   "5xx": { verdict: retry, class: provider, reason: Harvest transient error }
   "4xx": { verdict: fail_record, reason: Harvest rejected this request }
