@@ -177,6 +177,14 @@ def build(ix, pins):
     return new_ix, problems
 
 
+def in_history(sha):
+    """Whether <sha> is HEAD or an ancestor of it. A pin outside the
+    branch's history is a commit an amend, rebase or squash left behind:
+    it can still be in the local object store, but not on the registry."""
+    return subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", sha, "HEAD"],
+                          stderr=subprocess.DEVNULL).returncode == 0
+
+
 def check_pins(ix):
     """Each pinned commit must hold the content the entry's sha256 names:
     that is what `gtme adapters add` fetches and compares."""
@@ -188,7 +196,12 @@ def check_pins(ix):
         got = hash_at(src["sha"], src["path"])
         if got is None:
             problems.append(f"{e['id']}: pin {src['sha'][:7]} is not in this "
-                            f"clone or has no {src['path']}/")
+                            f"clone or has no {src['path']}/ "
+                            f"(scripts/index.py --pin {e['id']})")
+        elif not in_history(src["sha"]):
+            problems.append(f"{e['id']}: pin {src['sha'][:7]} is not in this branch's "
+                            f"history, so an amend or rebase replaced it "
+                            f"(scripts/index.py --pin {e['id']})")
         elif got != e.get("sha256"):
             problems.append(f"{e['id']}: content at pin {src['sha'][:7]} hashes "
                             f"{got[:12]}, index says {e.get('sha256', '')[:12]} "
