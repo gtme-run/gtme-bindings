@@ -1,0 +1,133 @@
+# apollo/organization-enrich — one-to-one with Apollo's Organization
+# Enrichment endpoint:
+#
+#   GET https://api.apollo.io/api/v1/organizations/enrich
+#
+# The endpoint takes four parameters, and every one is exposed: domain,
+# linkedin_url and website identify the company (Apollo needs at least one),
+# and name sharpens the match when sent beside one of them. Each is filled
+# from the record's canonical field of the same meaning; a record without a
+# field simply omits that parameter. Nothing is filtered or thresholded
+# here: the pipeline decides which records to look up and what a headcount
+# means. apollo/enrich reveals people; this is the company side.
+#
+# apollo.technologies: the tool names Apollo lists for the company
+# (technology_names). Apollo does not document how it detects them, so a
+# tool missing from the list is unknown, not absent.
+#
+# A miss: an unknown domain answers HTTP 200 with body {},
+# not 404, so a miss surfaces as an empty result (the record carries on with
+# no company_employees) rather than as an error. A 404 is treated the same
+# way. Fields the record already carries (name, domain, website, LinkedIn)
+# are kept: Apollo's values only fill gaps. The response's `account`
+# block is the caller's own Apollo account record for that company; the
+# fixture here is synthetic and carries an invented, zeroed one.
+#
+# Endpoint: GET https://api.apollo.io/api/v1/organizations/enrich
+# Auth:     X-Api-Key header
+# Credits:  1 per organization returned; what a credit costs depends on the
+#           plan, so set cost_per_record_usd for an honest receipt
+# Docs:     https://docs.apollo.io/reference/organization-enrichment
+
+id: apollo/organization-enrich
+version: 1
+role: enrich
+entity_type: company
+
+needs:
+  type: object
+  properties:
+    company_domain: { type: string }
+    company_linkedin_url: { type: string }
+    company_website: { type: string }
+    company_name: { type: string }
+  anyOf:
+    - required: [company_domain]
+    - required: [company_linkedin_url]
+    - required: [company_website]
+
+provides:
+  type: object
+  additionalProperties: false
+  properties:
+    company_name: { type: string }
+    company_domain: { type: string }
+    company_website: { type: string }
+    company_linkedin_url: { type: string }
+    company_employees: { type: integer }
+    company_industry: { type: string }
+    apollo.org_id: { type: string }
+    apollo.primary_domain: { type: string }
+    apollo.short_description: { type: string }
+    apollo.founded_year: { type: integer }
+    apollo.city: { type: string }
+    apollo.state: { type: string }
+    apollo.country: { type: string }
+    apollo.technologies: { type: array, items: { type: string } }
+
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    cost_per_record_usd:
+      type: number
+      minimum: 0
+      description: What one Apollo export credit costs on your plan, for the receipt
+    base_url:
+      type: string
+      default: "https://api.apollo.io"
+      description: Override the API host (testing)
+
+credentials: [APOLLO_API_KEY]
+freshness_days: 30
+
+auth:
+  type: header
+  name: X-Api-Key
+  env: APOLLO_API_KEY
+
+request:
+  method: GET
+  url: "{{config.base_url}}/api/v1/organizations/enrich"
+  headers:
+    Cache-Control: no-cache
+  query:
+    domain: "{{record.company_domain}}"
+    linkedin_url: "{{record.company_linkedin_url}}"
+    website: "{{record.company_website}}"
+    name: "{{record.company_name}}"
+
+extract:
+  records: organization
+  fields:
+    company_name: { path: name, skip_if_input: true }
+    company_domain: { paths: [primary_domain, website_url], transform: domain, skip_if_input: true }
+    company_website: { path: website_url, skip_if_input: true }
+    company_linkedin_url: { path: linkedin_url, transform: linkedin_url, skip_if_input: true }
+    company_employees: { path: estimated_num_employees, absent: [0] }
+    company_industry: industry
+    apollo.org_id: id
+    apollo.primary_domain: primary_domain
+    apollo.short_description: short_description
+    apollo.founded_year: founded_year
+    apollo.city: city
+    apollo.state: state
+    apollo.country: country
+    apollo.technologies: technology_names
+
+errors:
+  "401": { verdict: fail_run, class: auth, reason: APOLLO_API_KEY was refused }
+  "403": { verdict: fail_run, class: auth, reason: "the key's plan or scope does not include organization enrichment" }
+  "404": { verdict: skip, reason: Apollo has no organization for these identifiers }
+  "422": { verdict: fail_record, reason: "Apollo refused the identifiers (none of domain, linkedin_url or website usable)" }
+  "429": { verdict: retry, class: rate_limit, reason: Apollo rate limit }
+  "5xx": { verdict: retry, class: provider, reason: Apollo transient error }
+  "4xx": { verdict: fail_record, reason: Apollo refused the request for this company }
+
+retry:
+  max_attempts: 4
+  backoff_seconds: 2
+
+cost:
+  per: record
+  amount_usd: "{{config.cost_per_record_usd}}"

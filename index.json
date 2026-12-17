@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17T00:43:42Z",
+  "generated_at": "2026-12-17T01:27:33Z",
   "bindings": [
     {
       "id": "hubspot/contact-search",
@@ -97,6 +97,47 @@
       "sha256": "fbf736758a68e04882a55b6757239a26817b310afd2896680757505e4521a817",
       "tier": "verified",
       "since": "2026-09-27"
+    },
+    {
+      "id": "apollo/organization-enrich",
+      "description": "Look up a company in Apollo by domain, LinkedIn URL or website: headcount, industry, location, founded year, short description and the technologies Apollo lists for it. One credit per company found.",
+      "vendor": "apollo",
+      "role": "enrich",
+      "entity_type": "company",
+      "needs": [
+        "company_domain",
+        "company_linkedin_url",
+        "company_website",
+        "company_name"
+      ],
+      "provides": [
+        "company_name",
+        "company_domain",
+        "company_website",
+        "company_linkedin_url",
+        "company_employees",
+        "company_industry",
+        "apollo.org_id",
+        "apollo.primary_domain",
+        "apollo.short_description",
+        "apollo.founded_year",
+        "apollo.city",
+        "apollo.state",
+        "apollo.country",
+        "apollo.technologies"
+      ],
+      "credentials": [
+        "APOLLO_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "apollo-organization-enrich",
+        "ref": "main",
+        "sha": "95e29bf4b3bd94f0e4ad03d08a43cf097ec60b00"
+      },
+      "sha256": "7801a317d1944247cbfc82021fd87e8247635ef09fe53d21f7eefdf4c6493d51",
+      "tier": "verified",
+      "since": "2026-12-17"
     },
     {
       "id": "attio/assert",
