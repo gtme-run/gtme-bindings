@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-09-29T20:55:17Z",
+  "generated_at": "2026-12-17T00:43:42Z",
   "bindings": [
     {
       "id": "hubspot/contact-search",
@@ -273,10 +273,10 @@
         "linkedin_url",
         "linkedin_internal_url",
         "linkedin_sales_nav_url",
-        "harvest.author_headline",
-        "harvest.author_profile_id",
-        "harvest.author_public_id",
         "harvest.author_url",
+        "harvest.author_public_id",
+        "harvest.author_profile_id",
+        "harvest.author_headline",
         "harvest.post_id",
         "harvest.post_url",
         "harvest.post_content",
@@ -304,6 +304,9 @@
       "vendor": "neverbounce",
       "role": "enrich",
       "entity_type": "person",
+      "needs": [
+        "email"
+      ],
       "provides": [
         "neverbounce.result",
         "neverbounce.suggested_correction"
@@ -327,6 +330,9 @@
       "vendor": "typesafe",
       "role": "enrich",
       "entity_type": "*",
+      "needs": [
+        "typesafe.state"
+      ],
       "provides": [
         "typesafe.answers",
         "typesafe.model"
@@ -338,7 +344,7 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "typesafe-ask",
         "ref": "main",
-        "sha": "1cba25e251b3035fe05518d03d34e3fa41a17452"
+        "sha": "b63c8ca004ef4312750925dbfac284ba3b97dc69"
       },
       "sha256": "53c837e9eb42bcadf6170f34e14e04d9ef9eac4571281175943da4778bd5c36c",
       "tier": "verified",
