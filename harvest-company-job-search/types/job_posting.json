@@ -1,0 +1,55 @@
+{
+  "entity_type": "job_posting",
+  "version": 1,
+  "kind": "signal",
+  "description": "Canonical field registry for job_posting records (SPEC.md §4a, ADR-054): a signal type, a job a company has posted, found and traversed from, never delivered to. Keyed on the job's platform-public URL and nothing else, so it declares no hash tier. Seeded by the harvest job-search bindings; grows by demand under the rule of two.",
+  "identity": [
+    {
+      "field": "url"
+    }
+  ],
+  "fields": [
+    {
+      "name": "url",
+      "tier": "identity",
+      "type": "string",
+      "format": "uri",
+      "normalization": "url",
+      "description": "The job's platform-public URL, the one key tier (SPEC.md §4, the url rule).",
+      "example": "https://www.linkedin.com/jobs/view/4100000001"
+    },
+    {
+      "name": "title",
+      "tier": "core",
+      "type": "string",
+      "normalization": "trim",
+      "description": "The job title as posted.",
+      "example": "Senior Data Engineer"
+    },
+    {
+      "name": "location",
+      "tier": "core",
+      "type": "string",
+      "normalization": "trim",
+      "description": "Where the job is, as the platform shows it.",
+      "example": "Austin, TX (Hybrid)"
+    },
+    {
+      "name": "posted_at",
+      "tier": "core",
+      "type": "string",
+      "format": "date-time",
+      "normalization": "trim",
+      "description": "When the job was posted, RFC3339.",
+      "example": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "name": "company_name",
+      "tier": "core",
+      "type": "string",
+      "normalization": "trim",
+      "description": "The hiring company's name as posted.",
+      "example": "Acme Analytics"
+    }
+  ]
+}

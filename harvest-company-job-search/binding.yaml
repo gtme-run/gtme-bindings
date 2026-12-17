@@ -1,0 +1,178 @@
+# harvest/company-job-search — the open LinkedIn job posts of each company in the pipeline:
+# HarvestAPI's Search Jobs, run once per company record with that company's LinkedIn id as
+# companyId. Traverse: company -> job_posting, posted_by (written from the job to the company).
+# Needs harvest.company_id (harvest/company provides it). Every other Search Jobs filter is
+# optional config. harvest/job-search is the same endpoint as a plain search; this one exists
+# because the company id comes from each record, which a source cannot template.
+#
+# Since November 2026 LinkedIn answers this search with its semantic job search (Harvest's docs):
+# at most about 250 jobs per search (about 10 pages), keywords matched by meaning, and the
+# workplace type, employment type, experience level and sort filters may be ignored. Search Jobs
+# V2 (/linkedin/job-search-v2) applies every filter but needs a keyword; it is a separate binding.
+# This endpoint filters by company only through companyId (harvest/company provides it).
+# freshness_days is 7, not 30: job posts open and close within weeks.
+# Records are job_posting, a signal type this binding ships as types/job_posting.json (SPEC §4a,
+# ADR-054), keyed on the job's LinkedIn URL. `limit` is required and set under `with:`; it stops
+# paging (25 jobs per page).
+# The job's company link (company.linkedinUrl) points at the company's "Life" tab
+# (.../company/<name>/life) in every live response checked, so it is not provided as
+# company_linkedin_url; harvest.company_universal_name is the <name> in
+# https://www.linkedin.com/company/<name>.
+# `limit` caps jobs per company.
+#
+# Endpoint: GET https://api.harvestapi.io/linkedin/job-search
+# Auth:     X-API-Key header
+# Docs:     https://docs.harvestapi.io/linkedin-api-reference/job/search
+# Cost:     per request (one per page); set cost_per_request_usd to your Harvest rate.
+
+id: harvest/company-job-search
+version: 1
+role: traverse
+from: company
+entity_type: job_posting
+relation: { name: posted_by, from: record }
+
+needs:
+  type: object
+  required: [harvest.company_id]
+  properties:
+    harvest.company_id: { type: string }
+
+provides:
+  type: object
+  additionalProperties: false
+  properties:
+    url: { type: string }
+    title: { type: string }
+    location: { type: string }
+    posted_at: { type: string }
+    company_name: { type: string }
+    harvest.job_id: { type: string }
+    harvest.company_universal_name: { type: string }
+    harvest.easy_apply: { type: boolean }
+
+config_schema:
+  type: object
+  additionalProperties: false
+  required: [limit]
+  properties:
+    search:
+      type: string
+      description: "Job title keywords. Since November 2026 LinkedIn matches them by meaning, not exactly"
+    location:
+      type: string
+      description: "Location as text, e.g. 'United States'"
+    geo_id:
+      type: string
+      description: "Location as a LinkedIn Geo ID (overrides location); /linkedin/geo-id-search finds one"
+    sort_by:
+      type: string
+      enum: ["relevance", "date"]
+      description: "Sort order (LinkedIn may ignore it since November 2026)"
+    workplace_type:
+      type: string
+      description: "Comma separated: office, hybrid, remote (LinkedIn may ignore it since November 2026)"
+    employment_type:
+      type: string
+      description: "Comma separated: full-time, part-time, contract, temporary, internship (LinkedIn may ignore it since November 2026)"
+    salary:
+      type: string
+      enum: ["40k+", "60k+", "80k+", "100k+", "120k+", "140k+", "160k+", "180k+", "200k+"]
+      description: "Minimum salary band"
+    posted_limit:
+      type: string
+      enum: ["24h", "week", "month"]
+      description: "Only jobs posted within this window"
+    experience_level:
+      type: string
+      description: "Comma separated: internship, entry, associate, mid-senior, director, executive (LinkedIn may ignore it since November 2026)"
+    industry_id:
+      type: string
+      description: "LinkedIn industry ids, comma separated"
+    function_id:
+      type: string
+      description: "Job function codes, comma separated (e.g. anls, eng, fin, it, mrkt, ops, sale)"
+    under_10_applicants:
+      type: string
+      enum: ["true"]
+      description: "\"true\" for jobs with under 10 applicants only"
+    easy_apply:
+      type: string
+      enum: ["true", "false"]
+      description: "\"true\" for Easy Apply jobs only, \"false\" to exclude them"
+    limit:
+      type: integer
+      minimum: 1
+      description: "Stop after this many jobs per company (25 per page; required, it caps spend). Set it under with:"
+    cost_per_request_usd:
+      type: number
+      minimum: 0
+      description: "Dollars per page (one request), from your Harvest plan"
+    base_url:
+      type: string
+      default: "https://api.harvestapi.io"
+      description: Override the API host (testing)
+
+credentials: [HARVEST_API_KEY]
+freshness_days: 7
+
+auth:
+  type: header
+  name: X-API-Key
+  env: HARVEST_API_KEY
+
+request:
+  method: GET
+  url: "{{config.base_url}}/linkedin/job-search"
+  query:
+    companyId: "{{record.harvest.company_id}}"
+    search: "{{config.search}}"
+    location: "{{config.location}}"
+    geoId: "{{config.geo_id}}"
+    sortBy: "{{config.sort_by}}"
+    workplaceType: "{{config.workplace_type}}"
+    employmentType: "{{config.employment_type}}"
+    salary: "{{config.salary}}"
+    postedLimit: "{{config.posted_limit}}"
+    experienceLevel: "{{config.experience_level}}"
+    industryId: "{{config.industry_id}}"
+    functionId: "{{config.function_id}}"
+    under10Applicants: "{{config.under_10_applicants}}"
+    easyApply: "{{config.easy_apply}}"
+
+pagination:
+  strategy: page
+  param: page
+  in: query
+  page_size: 25
+  max: 40
+  termination:
+    empty_records: true
+    short_page: true
+
+extract:
+  records: elements
+  fields:
+    url: { path: url, transform: url }
+    title: title
+    location: location.linkedinText
+    posted_at: postedDate
+    company_name: company.name
+    harvest.job_id: id
+    harvest.company_universal_name: company.universalName
+    harvest.easy_apply: easyApply
+
+errors:
+  "401": { verdict: fail_run, class: auth, reason: HARVEST_API_KEY rejected }
+  "403": { verdict: fail_run, class: auth, reason: "the key's plan or scope does not cover job search" }
+  "429": { verdict: retry, class: rate_limit, reason: Harvest rate limit }
+  "5xx": { verdict: retry, class: provider, reason: Harvest transient error }
+  "4xx": { verdict: fail_record, reason: Harvest rejected this request }
+
+retry:
+  max_attempts: 4
+  backoff_seconds: 2
+
+cost:
+  per: request
+  amount_usd: "{{config.cost_per_request_usd}}"
