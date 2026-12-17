@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["pyyaml"]
+# ///
 """Compile index.json's derived fields from the bindings in this repository.
 
 An index entry for a binding kept here has two kinds of field:
@@ -29,7 +33,11 @@ import os
 import subprocess
 import sys
 
-import yaml
+try:
+    import yaml
+except ImportError:
+    sys.exit("scripts/index.py needs PyYAML: run `python3 -m pip install pyyaml`, "
+             "or run the script with `uv run scripts/index.py`")
 
 REPO_URL = "github.com/gtme-run/gtme-bindings"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
