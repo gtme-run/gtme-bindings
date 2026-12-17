@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17T00:43:42Z",
+  "generated_at": "2026-12-17T01:27:33Z",
   "bindings": [
     {
       "id": "hubspot/contact-search",
@@ -107,24 +107,24 @@
       "needs": [
         "company_domain",
         "company_linkedin_url",
-        "company_name",
-        "company_website"
+        "company_website",
+        "company_name"
       ],
       "provides": [
-        "apollo.city",
-        "apollo.country",
-        "apollo.founded_year",
+        "company_name",
+        "company_domain",
+        "company_website",
+        "company_linkedin_url",
+        "company_employees",
+        "company_industry",
         "apollo.org_id",
         "apollo.primary_domain",
         "apollo.short_description",
+        "apollo.founded_year",
+        "apollo.city",
         "apollo.state",
-        "apollo.technologies",
-        "company_domain",
-        "company_employees",
-        "company_industry",
-        "company_linkedin_url",
-        "company_name",
-        "company_website"
+        "apollo.country",
+        "apollo.technologies"
       ],
       "credentials": [
         "APOLLO_API_KEY"
