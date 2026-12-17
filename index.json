@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17T01:29:55Z",
+  "generated_at": "2026-12-17T01:42:40Z",
   "bindings": [
     {
       "id": "hubspot/contact-search",
@@ -359,6 +359,8 @@
       "needs": [
         "company_linkedin_url",
         "company_name",
+        "company_website",
+        "company_domain",
         "harvest.company_universal_name",
         "harvest.company_id"
       ],
@@ -400,9 +402,9 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "harvest-company",
         "ref": "main",
-        "sha": "782b58ba9ff0a92c14cf69ebb163a35352543bde"
+        "sha": "0e9b964689bd8e5eff2c4ec242449743033748eb"
       },
-      "sha256": "3dbbdeac4d35ee83db83a9f0734d7ca9da0e67324d7f5ff2d5e168da40fb39cd",
+      "sha256": "10a3f864bffe8feecf1467fbedd3b9e1ef462527f1e806c321002590414a2b5a",
       "tier": "verified",
       "since": "2026-12-14"
     },
@@ -417,6 +419,7 @@
         "last_name",
         "linkedin_url",
         "linkedin_internal_url",
+        "linkedin_sales_nav_url",
         "location",
         "title",
         "company_name",
@@ -440,9 +443,9 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "harvest-lead-search",
         "ref": "main",
-        "sha": "782b58ba9ff0a92c14cf69ebb163a35352543bde"
+        "sha": "0e9b964689bd8e5eff2c4ec242449743033748eb"
       },
-      "sha256": "c88b96f6ef6fae05584e2cded4210df53eaf89da5e462f419c6ba9c84fe29ac4",
+      "sha256": "8a26cfc8a55e5ff6f4bf4d59d29f16e73cdb6a5215e767e2ee24321a06943233",
       "tier": "verified",
       "since": "2026-12-14"
     },
@@ -460,6 +463,7 @@
         "last_name",
         "linkedin_url",
         "linkedin_internal_url",
+        "linkedin_sales_nav_url",
         "location",
         "title",
         "company_name",
@@ -483,9 +487,9 @@
         "url": "github.com/gtme-run/gtme-bindings",
         "path": "harvest-company-lead-search",
         "ref": "main",
-        "sha": "782b58ba9ff0a92c14cf69ebb163a35352543bde"
+        "sha": "0e9b964689bd8e5eff2c4ec242449743033748eb"
       },
-      "sha256": "139b48de9b74ac67c10de768c7059c91d68b948bdeb8ea8bb33a1b5520538b85",
+      "sha256": "2807390bb265e1cd5a8e357b6b45c9a0333660c87ae703905afa5679687acaec",
       "tier": "verified",
       "since": "2026-12-14"
     }
