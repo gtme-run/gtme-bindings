@@ -23,7 +23,10 @@
           "followerCount": 1234,
           "description": "Acme makes billing software for independent gyms.",
           "companyType": "Privately Held",
-          "phone": null,
+          "phone": {
+            "number": "555-0100",
+            "extension": null
+          },
           "locations": [
             { "city": "Austin", "geographicArea": "TX", "country": "US", "headquarter": true, "description": "Headquarters" },
             { "city": "London", "geographicArea": "England", "country": "GB", "headquarter": false }
