@@ -99,5 +99,10 @@ Also:
    ```sh
    GTME_ADAPTER_PATH=$PWD gtme adapters verify <id>
    ```
-2. Update `index.json` (and for verified bindings, compute the content hash with `scripts/hash.sh <dir>` so `sha256` matches).
-3. Double-check that `provides` in `index.json` matches `provides.properties` in `binding.yaml`.
+2. Commit the binding, then compile and pin its index entry:
+   ```sh
+   scripts/index.py --pin <id>
+   ```
+   This writes the entry's derived fields (`vendor`, `role`, `entity_type`, `needs`, `provides`, `credentials`, `sha256`) from `binding.yaml` and pins `source.sha` to `HEAD`. For a new binding it adds the row; write its `description` by hand. The script needs PyYAML (`python3 -m pip install pyyaml`), or run it as `uv run scripts/index.py`. Commit `index.json` as its own commit (`index: <id> pinned at <sha>`).
+3. Run `scripts/index.py --check`. CI runs the same check: it fails when a derived field drifts from its binding, or when the content at a pin does not hash to the entry's `sha256` (which `gtme adapters add` would refuse).
+4. Merge with a merge commit, not squash or rebase: either one leaves the pinned commit off `main`.
