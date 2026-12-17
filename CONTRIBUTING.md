@@ -29,7 +29,7 @@ Also:
 - Always set `additionalProperties: false`.
 - Extract fields useful for joining, filtering, scoring, or composing; skip UI/transport noise (redundant cover image sizes, opaque internal URNs, pagination envelopes).
 - **Avoid cache-skip collisions:** gtme skips a step when all of its `provides` fields are already fresh on the record. Never reuse an upstream canonical field when a step does independent verification or re-scoring (for example, `neverbounce/verify` provides `neverbounce.result`, not `email_status`, because `apollo/enrich` already provides `email_status`).
-- **Avoid intermittently-absent fields in `provides`:** A field that an API omits unpredictably can prevent records from cache-skipping on subsequent runs.
+- **Optional fields in `provides` are fine:** A field the API sometimes omits does not cost a re-call. When a provided field is missing, gtme still cache-skips the step if this adapter already answered for the record within its freshness window.
 - **Verify against live responses:** Vendor OpenAPI specs frequently drift from live payloads (numbers documented as strings, strings documented as booleans). Test against at least one live response when possible, and widen types (e.g. `[integer, string]`) or use `paths:` fallbacks where docs disagree with reality.
 
 ---
@@ -49,7 +49,7 @@ Also:
 ## 4. Role-specific guidelines
 
 ### `source`
-- Must provide fields that satisfy a gtme identity tier (SPEC §4: e.g. `email`, `linkedin_url`, `company_domain`, or `first_name` + `last_name` + `company_name`).
+- Must provide fields that satisfy a gtme identity tier (SPEC §4: e.g. `email`, `linkedin_url`, `company_domain`, or a name hash: `full_name` or `first_name` + `last_name`, salted with `company_domain`). A source that provides names but no `company_domain` keys those people by name alone, so same-named people anywhere become one record unless a stronger key (`email`, a public `linkedin_url`) is also provided.
 - Require `limit` on paid or large endpoints to cap spend; configure explicit `pagination.termination`.
 - Map `400` to `fail_run` (bad query parameters are a config error, not a per-record error).
 
