@@ -45,9 +45,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full authoring and review checkl
    (and `input`, for a role that consumes records) so `gtme adapters
    verify` can drive the run.
 2. Verify locally: `GTME_ADAPTER_PATH=$PWD gtme adapters verify <id>`.
-3. Open a PR — a verified-tier binding adds its directory here; a
-   community entry adds only an `index.json` row pointing at your
-   repository, with its content hash (`scripts/hash.sh <dir>`).
+3. Open a PR — a verified-tier binding adds its directory here, and
+   `scripts/index.py --pin <id>` compiles its `index.json` row from the
+   binding (see CONTRIBUTING.md); a community entry adds only an
+   `index.json` row pointing at your repository, with its content hash
+   (`scripts/hash.sh <dir>`).
 
 Fixtures must never contain real personal data: synthesize values, keep
 real shapes. Deliver bindings that declare `idempotency_scope` must use a
