@@ -1,0 +1,84 @@
+{
+  "note": "Synthetic fixture: every value is invented; the shape follows the 200 example in Apollo's People Match docs (https://docs.apollo.io/reference/people-enrichment). The input has a public LinkedIn URL plus name and company, all sent as query parameters. The miss (linkedin_url .../in/no-match-0000) is HTTP 200 with person null: the docs say a request Apollo cannot match can still return 200 with nothing enriched; the exact miss body is assumed, not recorded. The catch-all answers a name-and-domain match whose email is still locked (Apollo's email_not_unlocked@domain.com placeholder, read as absent).",
+  "config": {},
+  "input": {
+    "linkedin_url": "https://www.linkedin.com/in/jane-doe-0000",
+    "first_name": "Jane",
+    "last_name": "Doe",
+    "company_domain": "example.com",
+    "company_name": "Example Analytics"
+  },
+  "responses": [
+    {
+      "match": "in%2Fno-match-0000",
+      "status": 200,
+      "body": {
+        "person": null,
+        "request_id": "req_fixture_miss"
+      }
+    },
+    {
+      "match": "in%2Fjane-doe-0000",
+      "status": 200,
+      "body": {
+        "person": {
+          "id": "000000000000000000000001",
+          "first_name": "Jane",
+          "last_name": "Doe",
+          "name": "Jane Doe",
+          "linkedin_url": "http://www.linkedin.com/in/jane-doe-0000",
+          "title": "Head of Operations",
+          "headline": "Head of Operations at Example Analytics",
+          "email_status": "verified",
+          "email": "jane.doe@example.com",
+          "match_confidence": "High",
+          "seniority": "Head",
+          "city": "Austin",
+          "state": "Texas",
+          "country": "United States",
+          "organization": {
+            "id": "000000000000000000000002",
+            "name": "Example Analytics",
+            "website_url": "http://www.example.com",
+            "primary_domain": "example.com",
+            "linkedin_url": "http://www.linkedin.com/company/example-analytics",
+            "industry": "computer software",
+            "estimated_num_employees": 85
+          }
+        },
+        "request_id": "req_fixture_1"
+      }
+    },
+    {
+      "match": "POST /api/v1/people/match",
+      "status": 200,
+      "body": {
+        "person": {
+          "id": "000000000000000000000003",
+          "first_name": "Sam",
+          "last_name": "Roe",
+          "name": "Sam Roe",
+          "linkedin_url": null,
+          "title": "CFO",
+          "email_status": "unavailable",
+          "email": "email_not_unlocked@domain.com",
+          "match_confidence": "medium",
+          "seniority": "c_suite",
+          "city": null,
+          "state": null,
+          "country": "United States",
+          "organization": {
+            "id": "000000000000000000000002",
+            "name": "Example Analytics",
+            "website_url": "http://www.example.com",
+            "primary_domain": "example.com",
+            "linkedin_url": null,
+            "industry": "computer software",
+            "estimated_num_employees": 0
+          }
+        },
+        "request_id": "req_fixture_2"
+      }
+    }
+  ]
+}

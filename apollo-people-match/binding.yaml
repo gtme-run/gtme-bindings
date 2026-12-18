@@ -1,0 +1,175 @@
+# apollo/people-match — find one person in Apollo by what the record already
+# knows about them (People Match, one call per record), and return their work
+# email and Apollo id. Where apollo/enrich reveals a person apollo/search
+# already found (by apollo.id), this one starts from people found elsewhere:
+# a LinkedIn profile URL, an email, or a name at a company.
+#
+# Apollo matches on everything it is sent, so the request carries every input
+# the record has: linkedin_url, email, first and last name, company domain and
+# company name. An empty input is left out of the request.
+#
+# A LinkedIn internal URL (/in/ACwAA...) is not a public profile URL, so it is
+# not sent; a record that has only that needs a name and company instead, or
+# its public URL first (harvest/profile returns it).
+#
+# No match is HTTP 200 with match_confidence "none" (or no person), not a 404,
+# and Apollo charges no credit for it. The engine reports such a record as
+# empty. apollo.match_confidence is kept so a pipeline can drop low matches.
+# A matched person can lack an email (Apollo knows the person but holds no
+# address); a missing email is absent, never a failure.
+#
+# Names, title, headline, LinkedIn URL and company fields the record already
+# carries are kept (skip_if_input), so Apollo fills gaps without overwriting
+# the source that found the person. They are listed in needs as optional for
+# that reason: skip_if_input sees only fields in needs. When Apollo writes
+# company_domain (the record had none), gtme links the person to that company
+# (works_at), as it does for apollo/enrich: the company Apollo has them at.
+#
+# Endpoint: POST https://api.apollo.io/api/v1/people/match (inputs as query parameters)
+# Auth:     X-Api-Key header
+# Docs:     https://docs.apollo.io/reference/people-enrichment
+# Cost:     1 credit when Apollo returns data (email or details), 0 when it
+#           finds nothing (docs above). The dollar price of a credit depends on
+#           the Apollo plan: set cost_per_record_usd.
+
+id: apollo/people-match
+version: 1
+role: enrich
+entity_type: person
+
+needs:
+  type: object
+  properties:
+    linkedin_url: { type: string }
+    email: { type: string }
+    first_name: { type: string }
+    last_name: { type: string }
+    company_domain: { type: string }
+    company_name: { type: string }
+    full_name: { type: string }
+    title: { type: string }
+    headline: { type: string }
+    company_linkedin_url: { type: string }
+  anyOf:
+    - required: [linkedin_url]
+    - required: [email]
+    - required: [first_name, last_name, company_domain]
+    - required: [first_name, last_name, company_name]
+
+provides:
+  type: object
+  additionalProperties: false
+  properties:
+    apollo.id: { type: string }
+    apollo.match_confidence: { type: string }
+    email: { type: string }
+    email_status: { type: string }
+    first_name: { type: string }
+    last_name: { type: string }
+    full_name: { type: string }
+    title: { type: string }
+    headline: { type: string }
+    seniority: { type: string }
+    linkedin_url: { type: string }
+    linkedin_internal_url: { type: string }
+    linkedin_sales_nav_url: { type: string }
+    city: { type: string }
+    state: { type: string }
+    country: { type: string }
+    company_name: { type: string }
+    company_domain: { type: string }
+    company_website: { type: string }
+    company_linkedin_url: { type: string }
+    company_industry: { type: string }
+    company_employees: { type: integer }
+
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    reveal_personal_emails:
+      type: boolean
+      description: Ask Apollo to include personal emails (their flag; off unless set)
+    cost_per_record_usd:
+      type: number
+      minimum: 0
+      default: 0.01
+      description: What one Apollo credit costs on your plan. gtme counts it on every call, and Apollo charges none for a miss, so a run's cost is an upper bound
+    base_url:
+      type: string
+      default: "https://api.apollo.io"
+      description: Override the API host (testing)
+
+credentials: [APOLLO_API_KEY]
+freshness_days: 30
+cost_estimate_usd: 0.01
+keep_payloads: true
+payload_ttl_days: 30
+
+auth:
+  type: header
+  name: X-Api-Key
+  env: APOLLO_API_KEY
+
+request:
+  method: POST
+  url: "{{config.base_url}}/api/v1/people/match"
+  headers:
+    Cache-Control: no-cache
+  query:
+    linkedin_url: "{{record.linkedin_url}}"
+    email: "{{record.email}}"
+    first_name: "{{record.first_name}}"
+    last_name: "{{record.last_name}}"
+    domain: "{{record.company_domain}}"
+    organization_name: "{{record.company_name}}"
+    reveal_personal_emails: "{{config.reveal_personal_emails}}"
+
+extract:
+  records: person
+  fields:
+    apollo.id: id
+    apollo.match_confidence: { path: match_confidence, transform: lower }
+    email:
+      path: email
+      transform: email
+      absent: ["email_not_unlocked@domain.com"]
+    email_status: { path: email_status, transform: lower }
+    first_name: { path: first_name, skip_if_input: true }
+    last_name: { path: last_name, skip_if_input: true }
+    full_name: { path: name, skip_if_input: true }
+    title: { path: title, skip_if_input: true }
+    headline: { path: headline, skip_if_input: true }
+    seniority: { path: seniority, transform: lower }
+    linkedin_url: { path: linkedin_url, transform: linkedin, skip_if_input: true }
+    city: city
+    state: state
+    country: country
+    company_name: { path: organization.name, skip_if_input: true }
+    company_website: organization.website_url
+    company_linkedin_url: { path: organization.linkedin_url, transform: linkedin_url, skip_if_input: true }
+    company_industry: organization.industry
+    company_domain:
+      paths: [organization.primary_domain, organization.website_url]
+      transform: domain
+      skip_if_input: true
+    company_employees:
+      path: organization.estimated_num_employees
+      absent: [0]
+
+errors:
+  "400": { verdict: fail_record, reason: "Apollo refused the match input" }
+  "401": { verdict: fail_run, class: auth, reason: "Apollo API key rejected" }
+  "403": { verdict: fail_run, class: auth, reason: "Apollo API key lacks access to people/match" }
+  "404": { verdict: skip, reason: "Apollo has no match" }
+  "422": { verdict: fail_record, reason: "Apollo refused the match input" }
+  "429": { verdict: retry, class: rate_limit, reason: "Apollo rate limit" }
+  "5xx": { verdict: retry, class: provider, reason: "Apollo transient error" }
+
+retry:
+  max_attempts: 4
+  backoff_seconds: 2
+
+cost:
+  per: record
+  amount_usd: "{{ config.cost_per_record_usd }}"
