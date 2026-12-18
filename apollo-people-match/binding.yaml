@@ -14,7 +14,8 @@
 #
 # No match is HTTP 200 with match_confidence "none" (or no person), not a 404,
 # and Apollo charges no credit for it. The engine reports such a record as
-# empty. apollo.match_confidence is kept so a pipeline can drop low matches.
+# empty. A low or "none" match still writes what Apollo returned, so filter on
+# apollo.match_confidence before using the email or the Apollo id.
 # A matched person can lack an email (Apollo knows the person but holds no
 # address); a missing email is absent, never a failure.
 #
@@ -30,7 +31,7 @@
 # Docs:     https://docs.apollo.io/reference/people-enrichment
 # Cost:     1 credit when Apollo returns data (email or details), 0 when it
 #           finds nothing (docs above). The dollar price of a credit depends on
-#           the Apollo plan: set cost_per_record_usd.
+#           the Apollo plan: set cost_per_record_usd (plan shows "unset" until then).
 
 id: apollo/people-match
 version: 1
@@ -93,7 +94,6 @@ config_schema:
     cost_per_record_usd:
       type: number
       minimum: 0
-      default: 0.01
       description: What one Apollo credit costs on your plan. gtme counts it on every call, and Apollo charges none for a miss, so a run's cost is an upper bound
     base_url:
       type: string
@@ -102,7 +102,6 @@ config_schema:
 
 credentials: [APOLLO_API_KEY]
 freshness_days: 30
-cost_estimate_usd: 0.01
 keep_payloads: true
 payload_ttl_days: 30
 
@@ -163,6 +162,7 @@ errors:
   "403": { verdict: fail_run, class: auth, reason: "Apollo API key lacks access to people/match" }
   "404": { verdict: skip, reason: "Apollo has no match" }
   "422": { verdict: fail_record, reason: "Apollo refused the match input" }
+  "4xx": { verdict: fail_record, reason: "Apollo refused the request" }
   "429": { verdict: retry, class: rate_limit, reason: "Apollo rate limit" }
   "5xx": { verdict: retry, class: provider, reason: "Apollo transient error" }
 
