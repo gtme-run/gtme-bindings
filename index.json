@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17T02:55:21Z",
+  "generated_at": "2026-12-18T18:12:06Z",
   "bindings": [
     {
       "id": "hubspot/contact-search",
@@ -553,6 +553,61 @@
       "sha256": "8baee6c86f0efa3ac64f417da1487fcb7a8b30ce8810bd0660e9e1ee914f48c9",
       "tier": "verified",
       "since": "2026-12-17"
+    },
+    {
+      "id": "apollo/people-match",
+      "description": "Find one person in Apollo by LinkedIn URL, email, or name at a company: work email, Apollo id and match confidence, one credit when Apollo returns data.",
+      "vendor": "apollo",
+      "role": "enrich",
+      "entity_type": "person",
+      "needs": [
+        "linkedin_url",
+        "email",
+        "first_name",
+        "last_name",
+        "company_domain",
+        "company_name",
+        "full_name",
+        "title",
+        "headline",
+        "company_linkedin_url"
+      ],
+      "provides": [
+        "apollo.id",
+        "apollo.match_confidence",
+        "email",
+        "email_status",
+        "first_name",
+        "last_name",
+        "full_name",
+        "title",
+        "headline",
+        "seniority",
+        "linkedin_url",
+        "linkedin_internal_url",
+        "linkedin_sales_nav_url",
+        "city",
+        "state",
+        "country",
+        "company_name",
+        "company_domain",
+        "company_website",
+        "company_linkedin_url",
+        "company_industry",
+        "company_employees"
+      ],
+      "credentials": [
+        "APOLLO_API_KEY"
+      ],
+      "source": {
+        "url": "github.com/gtme-run/gtme-bindings",
+        "path": "apollo-people-match",
+        "ref": "main",
+        "sha": "0d3c25ee5422049edc6b417d1fbceca9c6e17b88"
+      },
+      "sha256": "942f52358963e38b80d570b41e49845a59b0d6868cacaba435f663fefbbf5fe5",
+      "tier": "verified",
+      "since": "2026-12-18"
     }
   ]
 }
